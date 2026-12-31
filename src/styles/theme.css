@@ -1,0 +1,24 @@
+/*
+ * Colours, as light-dark(light, dark). The theme switch sets color-scheme, so
+ * with no choice saved the page follows the system setting.
+ */
+:root {
+  color-scheme: light dark;
+
+  --page: light-dark(#f9f9f7, #0d0d0d);
+  --surface: light-dark(#fcfcfb, #1a1a19);
+  --ink: light-dark(#0b0b0b, #ffffff);
+  --ink-2: light-dark(#52514e, #c3c2b7);
+  --border: light-dark(rgba(11, 11, 11, 0.1), rgba(255, 255, 255, 0.1));
+
+  --accent-text: light-dark(#007433, #47b366);
+  --wash: light-dark(rgba(10, 138, 63, 0.1), rgba(46, 158, 82, 0.16));
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
