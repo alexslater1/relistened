@@ -1,0 +1,82 @@
+import {
+  findSaved,
+  type Album,
+  type NewListen,
+  type PickedAlbum,
+} from "../lib/albums.ts";
+import { supabase } from "./supabase.ts";
+
+// The most rows Supabase returns at once
+const PAGE_SIZE = 1000;
+
+/** Every saved album and its listens. */
+export async function loadAlbums(): Promise<Album[]> {
+  const albums: Album[] = [];
+  for (;;) {
+    const { data } = await supabase
+      .from("albums")
+      .select(
+        "id, releaseGroupId:release_group_id, title, artist, type, listens(id, listenedOn:listened_on, score, note)",
+      )
+      .order("id")
+      .order("listened_on", { referencedTable: "listens" })
+      .order("created_at", { referencedTable: "listens" })
+      .range(albums.length, albums.length + PAGE_SIZE - 1)
+      .overrideTypes<Album[], { merge: false }>()
+      .throwOnError();
+    albums.push(...data);
+    if (data.length < PAGE_SIZE) return albums;
+  }
+}
+
+/** Saves a listen, or returns a message saying why it couldn't. */
+export async function logListen(
+  picked: PickedAlbum,
+  listen: NewListen,
+): Promise<string | null> {
+  try {
+    // Checked again, as a failed try or another device may have added the album
+    const saved = findSaved(await loadAlbums(), picked);
+    const albumId = saved ? saved.id : await addAlbum(picked);
+    if (saved && !saved.releaseGroupId && picked.releaseGroupId) {
+      await linkAlbum(saved.id, picked);
+    }
+    await supabase
+      .from("listens")
+      .insert({
+        album_id: albumId,
+        listened_on: listen.listenedOn,
+        score: listen.score,
+        note: listen.note,
+      })
+      .throwOnError();
+    return null;
+  } catch (error) {
+    console.error(error);
+    return "Couldn't save the listen. Check your connection and try again.";
+  }
+}
+
+async function addAlbum(album: PickedAlbum): Promise<number> {
+  const { data } = await supabase
+    .from("albums")
+    .insert({
+      release_group_id: album.releaseGroupId,
+      title: album.title,
+      artist: album.artist,
+      type: album.type,
+    })
+    .select("id")
+    .single<{ id: number }>()
+    .throwOnError();
+  return data.id;
+}
+
+/** Gives an album added by hand its MusicBrainz ID, and so its cover. */
+async function linkAlbum(id: number, found: PickedAlbum): Promise<void> {
+  await supabase
+    .from("albums")
+    .update({ release_group_id: found.releaseGroupId, type: found.type })
+    .eq("id", id)
+    .throwOnError();
+}

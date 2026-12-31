@@ -1,0 +1,22 @@
+.logging {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0 24px;
+}
+
+.logging div {
+  display: grid;
+  min-width: 0;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.logging strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.log-another {
+  color: var(--accent-text);
+}

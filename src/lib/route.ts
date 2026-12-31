@@ -1,15 +1,28 @@
+import type { PickedAlbum } from "./albums.ts";
+
 export type Route =
   | { screen: "albums" }
   | { screen: "login" }
-  | { screen: "search"; text: string };
+  | { screen: "search"; text: string }
+  | { screen: "add" }
+  | { screen: "log"; album: PickedAlbum };
 
 /** The screen for an address's hash. Anything unknown is the album list. */
 export function parseRoute(hash: string): Route {
   const [path, query] = hash.split("?", 2);
+  const params = new URLSearchParams(query);
   if (path === "#/search") {
-    const text = new URLSearchParams(query).get("for") ?? "";
-    return { screen: "search", text: text.trim() };
+    return { screen: "search", text: params.get("for")?.trim() ?? "" };
   }
+  if (path === "#/log") {
+    const title = params.get("title")?.trim();
+    const artist = params.get("artist")?.trim();
+    if (!title || !artist) return { screen: "albums" };
+    const releaseGroupId = params.get("group");
+    const type = params.get("type");
+    return { screen: "log", album: { releaseGroupId, title, artist, type } };
+  }
+  if (path === "#/add") return { screen: "add" };
   if (path === "#/login") return { screen: "login" };
   return { screen: "albums" };
 }
@@ -17,4 +30,13 @@ export function parseRoute(hash: string): Route {
 /** The hash that searches for albums matching `text`. */
 export function searchHash(text: string): string {
   return `#/search?${new URLSearchParams({ for: text })}`;
+}
+
+/** The hash for logging an album, with all the form needs to know about it. */
+export function logHash(album: PickedAlbum): string {
+  const { releaseGroupId, title, artist, type } = album;
+  const params = new URLSearchParams({ title, artist });
+  if (releaseGroupId) params.set("group", releaseGroupId);
+  if (type) params.set("type", type);
+  return `#/log?${params}`;
 }

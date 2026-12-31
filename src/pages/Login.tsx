@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { logIn } from "../data/account.ts";
-import "../styles/login.css";
+import "../styles/form.css";
 
 /** `reason` says what logging in is for. */
 export function Login({ reason }: { reason: string }) {
@@ -21,7 +21,7 @@ export function Login({ reason }: { reason: string }) {
       <h1>Log in</h1>
       <p className="lede">{reason}</p>
       <form
-        className="login"
+        className="form"
         onSubmit={(e) => {
           e.preventDefault(); // keeps what was typed if it's wrong
           submit(new FormData(e.currentTarget));

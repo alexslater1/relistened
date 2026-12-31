@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { searchAlbums, type FoundAlbum } from "../data/musicbrainz.ts";
+import { logHash } from "../lib/route.ts";
 import "../styles/search-results.css";
 import { Cover } from "./Cover.tsx";
+import { LoadError } from "./LoadError.tsx";
 
 const MOST_SHOWN = 20;
 
@@ -29,12 +31,10 @@ export function SearchResults({ text, onRetry }: SearchResultsProps) {
 
   if (failed) {
     return (
-      <div className="search-failed" role="alert">
-        <p>MusicBrainz, the album catalogue, didn't answer.</p>
-        <button type="button" onClick={onRetry}>
-          Try again
-        </button>
-      </div>
+      <LoadError
+        message="MusicBrainz, the album catalogue, didn't answer."
+        onRetry={onRetry}
+      />
     );
   }
   if (!albums) {
@@ -56,15 +56,17 @@ export function SearchResults({ text, onRetry }: SearchResultsProps) {
       <ul className="search-results">
         {albums.slice(0, MOST_SHOWN).map((album) => (
           <li key={album.releaseGroupId}>
-            <Cover releaseGroupId={album.releaseGroupId} />
-            <div>
-              <strong>{album.title}</strong>
-              <span>{album.artist}</span>
-              <span>
-                {album.type}
-                {album.year && ` · ${album.year}`}
+            <a href={logHash(album)}>
+              <Cover releaseGroupId={album.releaseGroupId} />
+              <span className="details">
+                <strong>{album.title}</strong>
+                <span>{album.artist}</span>
+                <span>
+                  {album.type}
+                  {album.year && ` · ${album.year}`}
+                </span>
               </span>
-            </div>
+            </a>
           </li>
         ))}
       </ul>

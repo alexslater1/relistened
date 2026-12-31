@@ -29,3 +29,12 @@
   font-weight: 600;
   cursor: pointer;
 }
+
+.by-hand {
+  margin: 0;
+  color: var(--ink-2);
+}
+
+.by-hand a {
+  color: var(--accent-text);
+}

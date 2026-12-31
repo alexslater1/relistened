@@ -1,0 +1,29 @@
+.score-input {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.score-input legend {
+  padding: 0 0 4px;
+  color: var(--ink-2);
+}
+
+.form .score-input [type="range"] {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  accent-color: var(--accent-text);
+}
+
+.form .score-input [type="number"] {
+  flex: none;
+  width: 84px;
+  font-weight: 600;
+}

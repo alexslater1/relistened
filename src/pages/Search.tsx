@@ -44,6 +44,9 @@ export function Search({ text }: { text: string }) {
         />
         <button type="submit">Search</button>
       </form>
+      <p className="by-hand">
+        Can&apos;t find it? <a href="#/add">Add it by hand</a>
+      </p>
       {text && (
         <SearchResults
           key={`${attempt} ${text}`}

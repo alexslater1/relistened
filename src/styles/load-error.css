@@ -1,0 +1,26 @@
+.load-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 16px 0;
+  padding: 10px 16px;
+  background: var(--wash);
+  border-radius: 8px;
+}
+
+.load-error p {
+  margin: 0;
+}
+
+.load-error button {
+  flex: none;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}

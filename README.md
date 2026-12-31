@@ -2,9 +2,9 @@
 
 A log of the albums I listen to. Each listen gets a score out of 10, so I can see how my opinion of an album changes over time.
 
-The site is at [alexslater1.github.io/relistened](https://alexslater1.github.io/relistened/). So far I can log in and search for albums, but not log them.
+The site is at [alexslater1.github.io/relistened](https://alexslater1.github.io/relistened/). So far I can log in, search for an album and log a listen, but the listens don't show anywhere yet.
 
-Albums come from [MusicBrainz](https://musicbrainz.org/) and covers from the [Cover Art Archive](https://coverartarchive.org/). MusicBrainz is often busy, so a search keeps trying for about eight seconds.
+Albums come from [MusicBrainz](https://musicbrainz.org/) and covers from the [Cover Art Archive](https://coverartarchive.org/). MusicBrainz is often busy, so a search keeps trying for about eight seconds. An album it can't find can be added by hand.
 
 ## Log in
 
@@ -19,7 +19,7 @@ npm install    # once
 npm run dev    # then open http://localhost:5173
 ```
 
-The site also needs a database for the login. Set up the local one below, then copy `.env.example` to `.env` and fill it in. `npx supabase status` shows the address (the API URL) and the publishable key.
+The site also needs a database for the login and the listens. Set up the local one below, then copy `.env.example` to `.env` and fill it in. `npx supabase status` shows the address (the API URL) and the publishable key.
 
 | Command | What it does |
 |---|---|
@@ -31,7 +31,7 @@ The site also needs a database for the login. Set up the local one below, then c
 
 ### Local database
 
-Albums and listens are kept in a Postgres database on [Supabase](https://supabase.com/). So far the site only uses it to log in. You can run a copy with made-up listens. It needs [Docker](https://docs.docker.com/get-started/get-docker/).
+Albums and listens are kept in a Postgres database on [Supabase](https://supabase.com/). You can run a copy with made-up listens. It needs [Docker](https://docs.docker.com/get-started/get-docker/).
 
 ```
 npx supabase start    # the first time downloads a few images
