@@ -3,6 +3,7 @@ import type { PickedAlbum } from "./albums.ts";
 export type Route =
   | { screen: "albums" }
   | { screen: "album"; id: number }
+  | { screen: "suggested" }
   | { screen: "login" }
   | { screen: "search"; text: string }
   | { screen: "add" }
@@ -25,6 +26,7 @@ export function parseRoute(hash: string): Route {
   }
   const albumId = path.match(/^#\/album\/(\d+)$/)?.[1];
   if (albumId) return { screen: "album", id: Number(albumId) };
+  if (path === "#/suggested") return { screen: "suggested" };
   if (path === "#/add") return { screen: "add" };
   if (path === "#/login") return { screen: "login" };
   return { screen: "albums" };

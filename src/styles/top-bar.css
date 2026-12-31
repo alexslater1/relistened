@@ -15,7 +15,7 @@
   text-decoration: none;
 }
 
-.account {
+.bar-link {
   padding: 4px 0;
   border: 0;
   background: none;
@@ -26,6 +26,6 @@
   cursor: pointer;
 }
 
-.account:hover {
+.bar-link:hover {
   color: var(--ink);
 }

@@ -35,6 +35,10 @@ describe("parseRoute", () => {
     expect(parseRoute(albumHash(12))).toEqual({ screen: "album", id: 12 });
   });
 
+  it("reads the suggested page", () => {
+    expect(parseRoute("#/suggested")).toEqual({ screen: "suggested" });
+  });
+
   it("reads the login screen", () => {
     expect(parseRoute("#/login")).toEqual({ screen: "login" });
   });

@@ -8,6 +8,7 @@ import { AlbumPage } from "./pages/AlbumPage.tsx";
 import { Log } from "./pages/Log.tsx";
 import { Login } from "./pages/Login.tsx";
 import { Search } from "./pages/Search.tsx";
+import { Suggested } from "./pages/Suggested.tsx";
 import { TopAlbums } from "./pages/TopAlbums.tsx";
 
 export default function App() {
@@ -27,6 +28,7 @@ export default function App() {
     if (route.screen === "album") {
       return <AlbumPage key={route.id} id={route.id} owner={owner} />;
     }
+    if (route.screen === "suggested") return <Suggested />;
     if (route.screen !== "albums" && route.screen !== "login") {
       if (owner === null) return <p className="lede">Loading…</p>;
       // The address keeps the screen, so it opens after logging in

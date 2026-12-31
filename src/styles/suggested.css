@@ -1,0 +1,8 @@
+.plays-source {
+  color: var(--ink-2);
+  font-size: 14px;
+}
+
+.plays-source a {
+  color: var(--accent-text);
+}

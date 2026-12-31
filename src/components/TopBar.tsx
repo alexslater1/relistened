@@ -9,13 +9,16 @@ export function TopBar({ owner }: { owner: boolean | null }) {
       <a className="brand" href="#">
         Relistened
       </a>
+      <a className="bar-link" href="#/suggested">
+        Suggested
+      </a>
       {owner === false && (
-        <a className="account" href="#/login">
+        <a className="bar-link" href="#/login">
           Log in
         </a>
       )}
       {owner && (
-        <button className="account" type="button" onClick={logOut}>
+        <button className="bar-link" type="button" onClick={logOut}>
           Log out
         </button>
       )}

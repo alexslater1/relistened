@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { longDate, today } from "./dates.ts";
+import { dayAndTime, longDate, today } from "./dates.ts";
 
 describe("today", () => {
   it.each([
@@ -13,5 +13,18 @@ describe("today", () => {
 describe("longDate", () => {
   it("writes the date in full", () => {
     expect(longDate("2026-03-01")).toBe("1 March 2026");
+  });
+});
+
+describe("dayAndTime", () => {
+  const now = new Date(2026, 2, 1, 9, 0);
+
+  it.each([
+    [new Date(2026, 2, 1, 0, 5), "today, 00:05"],
+    [new Date(2026, 1, 28, 21, 36), "yesterday, 21:36"],
+    [new Date(2026, 1, 27, 21, 36), "27 February 2026, 21:36"],
+    [new Date(2025, 2, 1, 9, 0), "1 March 2025, 09:00"],
+  ])("writes %s as %s", (time, expected) => {
+    expect(dayAndTime(time, now)).toBe(expected);
   });
 });
