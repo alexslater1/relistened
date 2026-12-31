@@ -29,14 +29,14 @@ export async function loadAlbums(): Promise<Album[]> {
   }
 }
 
-/** Saves a listen, or returns a message saying why it couldn't. */
+/** Saves a listen and returns its ID, or a message saying why it couldn't. */
 export async function logListen(
   picked: PickedAlbum,
   listen: NewListen,
-): Promise<string | null> {
+): Promise<{ id: number } | { problem: string }> {
   try {
     const albumId = await saveAlbum(picked);
-    await supabase
+    const { data } = await supabase
       .from("listens")
       .insert({
         album_id: albumId,
@@ -44,11 +44,15 @@ export async function logListen(
         score: listen.score,
         note: listen.note,
       })
+      .select("id")
+      .single<{ id: number }>()
       .throwOnError();
-    return null;
+    return data;
   } catch (error) {
     console.error(error);
-    return "Couldn't save the listen. Check your connection and try again.";
+    return {
+      problem: "Couldn't save the listen. Check your connection and try again.",
+    };
   }
 }
 

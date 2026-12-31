@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { albumHash, logHash, parseRoute, searchHash } from "./route.ts";
+import {
+  albumHash,
+  logHash,
+  parseRoute,
+  searchHash,
+  suggestionHash,
+} from "./route.ts";
 
 describe("parseRoute", () => {
   it("reads an empty search", () => {
@@ -39,6 +45,13 @@ describe("parseRoute", () => {
     expect(parseRoute("#/suggested")).toEqual({ screen: "suggested" });
   });
 
+  it("reads back which suggestion to score", () => {
+    expect(parseRoute(suggestionHash(7))).toEqual({
+      screen: "suggestion",
+      id: 7,
+    });
+  });
+
   it("reads the login screen", () => {
     expect(parseRoute("#/login")).toEqual({ screen: "login" });
   });
@@ -53,6 +66,7 @@ describe("parseRoute", () => {
     "#/log?title=Tides",
     "#/album/",
     "#/album/x",
+    "#/suggested/x",
   ])("reads %j as the album list", (hash) => {
     expect(parseRoute(hash)).toEqual({ screen: "albums" });
   });

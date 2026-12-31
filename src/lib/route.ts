@@ -4,6 +4,7 @@ export type Route =
   | { screen: "albums" }
   | { screen: "album"; id: number }
   | { screen: "suggested" }
+  | { screen: "suggestion"; id: number }
   | { screen: "login" }
   | { screen: "search"; text: string }
   | { screen: "add" }
@@ -26,6 +27,8 @@ export function parseRoute(hash: string): Route {
   }
   const albumId = path.match(/^#\/album\/(\d+)$/)?.[1];
   if (albumId) return { screen: "album", id: Number(albumId) };
+  const suggestionId = path.match(/^#\/suggested\/(\d+)$/)?.[1];
+  if (suggestionId) return { screen: "suggestion", id: Number(suggestionId) };
   if (path === "#/suggested") return { screen: "suggested" };
   if (path === "#/add") return { screen: "add" };
   if (path === "#/login") return { screen: "login" };
@@ -35,6 +38,11 @@ export function parseRoute(hash: string): Route {
 /** The hash for a saved album's page. */
 export function albumHash(id: number): string {
   return `#/album/${id}`;
+}
+
+/** The hash for scoring a suggestion. */
+export function suggestionHash(id: number): string {
+  return `#/suggested/${id}`;
 }
 
 /** The hash that searches for albums matching `text`. */

@@ -44,6 +44,33 @@ export async function loadSuggestions(): Promise<Suggestion[]> {
   return data;
 }
 
+/** Hides a suggestion for good, or returns a message saying why it couldn't. */
+export async function dismissSuggestion(id: number): Promise<string | null> {
+  const { error } = await supabase
+    .from("suggestions")
+    .update({ dismissed_at: new Date().toISOString() })
+    .eq("id", id);
+  if (!error) return null;
+  console.error(error);
+  return "Couldn't dismiss this. Check your connection and try again.";
+}
+
+/**
+ * Takes a suggestion off the list by linking it to the listen it became.
+ * Returns whether that worked.
+ */
+export async function linkListen(
+  id: number,
+  listenId: number,
+): Promise<boolean> {
+  const { error } = await supabase
+    .from("suggestions")
+    .update({ listen_id: listenId })
+    .eq("id", id);
+  if (error) console.error(error);
+  return !error;
+}
+
 /**
  * Saves a suggestion for each time most of an album was played, calling
  * `onSaved` when there are some. Albums that haven't been seen before are

@@ -6,3 +6,41 @@
 .plays-source a {
   color: var(--accent-text);
 }
+
+/* Lined up with the title, past the cover */
+.suggestion-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 0 0 12px 68px;
+}
+
+.suggestion-actions .link-button,
+.suggestion-actions button {
+  display: flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 16px;
+}
+
+.suggestion-actions button {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.suggestion-actions button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.suggestion-actions [role="alert"] {
+  flex-basis: 100%;
+  margin: 0;
+  padding: 10px 16px;
+  background: var(--wash);
+  border-radius: 8px;
+}

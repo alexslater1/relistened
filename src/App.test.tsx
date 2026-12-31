@@ -41,6 +41,11 @@ describe("App", () => {
     expect(html).not.toContain('type="password"');
   });
 
+  it("asks anyone else to log in before scoring a suggestion", () => {
+    vi.mocked(useHash).mockReturnValueOnce("#/suggested/1");
+    expect(renderToString(<App />)).toContain('type="password"');
+  });
+
   it("doesn't ask before it knows who's logged in", () => {
     vi.mocked(useHash).mockReturnValueOnce("#/search");
     vi.mocked(useOwner).mockReturnValueOnce(null);

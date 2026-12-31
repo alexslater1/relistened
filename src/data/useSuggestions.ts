@@ -7,18 +7,20 @@ export function useSuggestions() {
   const [failed, setFailed] = useState(false);
 
   /** Loads them again, keeping the old ones until the new ones arrive. */
-  const reload = useCallback(() => {
-    loadSuggestions().then(
-      (loaded) => {
-        setSuggestions(loaded);
-        setFailed(false);
-      },
-      (error) => {
-        console.error(error);
-        setFailed(true);
-      },
-    );
-  }, []);
+  const reload = useCallback(
+    () =>
+      loadSuggestions().then(
+        (loaded) => {
+          setSuggestions(loaded);
+          setFailed(false);
+        },
+        (error) => {
+          console.error(error);
+          setFailed(true);
+        },
+      ),
+    [],
+  );
 
   useEffect(() => {
     reload();

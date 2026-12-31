@@ -7,6 +7,7 @@ import { AddByHand } from "./pages/AddByHand.tsx";
 import { AlbumPage } from "./pages/AlbumPage.tsx";
 import { Log } from "./pages/Log.tsx";
 import { Login } from "./pages/Login.tsx";
+import { ScoreSuggestion } from "./pages/ScoreSuggestion.tsx";
 import { Search } from "./pages/Search.tsx";
 import { Suggested } from "./pages/Suggested.tsx";
 import { TopAlbums } from "./pages/TopAlbums.tsx";
@@ -37,6 +38,9 @@ export default function App() {
     if (route.screen === "search") return <Search text={route.text} />;
     if (route.screen === "add") return <AddByHand />;
     if (route.screen === "log") return <Log key={hash} album={route.album} />;
+    if (route.screen === "suggestion") {
+      return <ScoreSuggestion key={route.id} id={route.id} />;
+    }
     return <TopAlbums owner={owner} />;
   }
 

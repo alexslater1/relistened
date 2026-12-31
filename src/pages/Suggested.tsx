@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Cover } from "../components/Cover.tsx";
 import { LoadError } from "../components/LoadError.tsx";
+import { SuggestionActions } from "../components/SuggestionActions.tsx";
 import { SuggestionFinder } from "../components/SuggestionFinder.tsx";
 import { useRecentPlays } from "../data/useRecentPlays.ts";
 import { useSuggestions } from "../data/useSuggestions.ts";
@@ -43,18 +44,27 @@ export function Suggested({ owner }: { owner: boolean | null }) {
     }
     return (
       <ul className="album-list">
-        {saved.suggestions.map(({ id, startedAt, album }) => (
-          <li key={id}>
-            <a className="album-row" href={albumHash(album.id)}>
-              <Cover releaseGroupId={album.releaseGroupId} />
-              <span className="details">
-                <strong>{album.title}</strong>
-                <span>{album.artist}</span>
-                <span>Played {dayAndTime(new Date(startedAt))}</span>
-              </span>
-            </a>
-          </li>
-        ))}
+        {saved.suggestions.map((suggestion) => {
+          const { id, startedAt, album } = suggestion;
+          return (
+            <li key={id}>
+              <a className="album-row" href={albumHash(album.id)}>
+                <Cover releaseGroupId={album.releaseGroupId} />
+                <span className="details">
+                  <strong>{album.title}</strong>
+                  <span>{album.artist}</span>
+                  <span>Played {dayAndTime(new Date(startedAt))}</span>
+                </span>
+              </a>
+              {owner && (
+                <SuggestionActions
+                  suggestion={suggestion}
+                  onDismissed={saved.reload}
+                />
+              )}
+            </li>
+          );
+        })}
       </ul>
     );
   }
