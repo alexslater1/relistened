@@ -112,9 +112,12 @@ export function filterRanked(
 
 /** Each name once, in alphabetical order. */
 export function uniqueNames(names: string[]): string[] {
-  return names
-    .filter((name, i) => names.findIndex((n) => isSameName(n, name)) === i)
-    .toSorted((a, b) => a.localeCompare(b));
+  const unique = new Map<string, string>();
+  for (const name of names) {
+    const key = plain(name);
+    if (!unique.has(key)) unique.set(key, name);
+  }
+  return [...unique.values()].toSorted((a, b) => a.localeCompare(b));
 }
 
 /** Whether two names match, ignoring capitals and styles of punctuation. */
