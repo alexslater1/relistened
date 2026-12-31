@@ -2,7 +2,7 @@
 
 A log of the albums I listen to. Each listen gets a score out of 10, so I can see how my opinion of an album changes over time.
 
-The site is at [alexslater1.github.io/relistened](https://alexslater1.github.io/relistened/). It opens on every album I've logged, ordered by its latest score, and can be narrowed to one artist or a range of scores. An album's page has a chart of its scores, and picking one shows that listen's date and note. The diary lists every listen by month, newest first. Logging in lets me search for an album and log a listen, or edit and delete old ones. The Suggested page lists albums I've recently played at least half of on Spotify, and shows when the last play arrived. When I'm logged in, I can score one, which logs it with the date it was played, or dismiss it.
+The site is at [alexslater1.github.io/relistened](https://alexslater1.github.io/relistened/). It opens on every album I've logged, ordered by its latest score, and can be narrowed to one artist or a range of scores. An album's page has a chart of its scores, and picking one shows that listen's date and note. The diary lists every listen by month, newest first. Logging in lets me search for an album and log a listen, or edit and delete old ones. Listen later is a list of albums I want to hear, saved from search. Logging one takes it off the list. The Suggested page lists albums I've recently played at least half of on Spotify, and shows when the last play arrived. When I'm logged in, I can score one, which logs it with the date it was played, or dismiss it.
 
 ![An album's page, with a line chart of four scores rising from 6.5 to 9.1 and one listen's score, date and note below](docs/album-page.png)
 

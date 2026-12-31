@@ -16,6 +16,9 @@ export function TopBar({ owner }: { owner: boolean | null }) {
         <a className="bar-link" href="#/suggested">
           Suggested
         </a>
+        <a className="bar-link" href="#/later">
+          Listen later
+        </a>
       </nav>
       {owner === false && (
         <a className="bar-link" href="#/login">

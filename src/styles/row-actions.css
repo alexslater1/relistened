@@ -1,0 +1,46 @@
+/* Lined up with the title, past the cover */
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 0 0 12px 68px;
+}
+
+.row-actions .link-button,
+.row-actions button {
+  display: flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 16px;
+}
+
+.row-actions button {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.row-actions button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.row-actions p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 14px;
+}
+
+.row-actions p a {
+  color: var(--accent-text);
+}
+
+.row-actions [role="alert"] {
+  flex-basis: 100%;
+  padding: 10px 16px;
+  background: var(--wash);
+  border-radius: 8px;
+}

@@ -6,6 +6,7 @@ import { parseRoute } from "./lib/route.ts";
 import { AddByHand } from "./pages/AddByHand.tsx";
 import { AlbumPage } from "./pages/AlbumPage.tsx";
 import { Diary } from "./pages/Diary.tsx";
+import { ListenLater } from "./pages/ListenLater.tsx";
 import { Log } from "./pages/Log.tsx";
 import { Login } from "./pages/Login.tsx";
 import { ScoreSuggestion } from "./pages/ScoreSuggestion.tsx";
@@ -38,6 +39,7 @@ export default function App() {
       );
     }
     if (route.screen === "diary") return <Diary />;
+    if (route.screen === "later") return <ListenLater owner={owner} />;
     if (route.screen === "suggested") return <Suggested owner={owner} />;
     if (route.screen !== "albums" && route.screen !== "login") {
       if (owner === null) return <p className="lede">Loading…</p>;

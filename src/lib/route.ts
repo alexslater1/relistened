@@ -4,6 +4,7 @@ export type Route =
   | { screen: "albums"; filters: AlbumFilters }
   | { screen: "album"; id: number; listenId: number | null }
   | { screen: "diary" }
+  | { screen: "later" }
   | { screen: "suggested" }
   | { screen: "suggestion"; id: number }
   | { screen: "login" }
@@ -36,6 +37,7 @@ export function parseRoute(hash: string): Route {
   const suggestionId = path.match(/^#\/suggested\/(\d+)$/)?.[1];
   if (suggestionId) return { screen: "suggestion", id: Number(suggestionId) };
   if (path === "#/diary") return { screen: "diary" };
+  if (path === "#/later") return { screen: "later" };
   if (path === "#/suggested") return { screen: "suggested" };
   if (path === "#/add") return { screen: "add" };
   if (path === "#/login") return { screen: "login" };

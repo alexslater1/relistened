@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import { searchAlbums, type FoundAlbum } from "../data/musicbrainz.ts";
+import { useListenLater } from "../data/useListenLater.ts";
 import { logHash } from "../lib/route.ts";
 import "../styles/album-list.css";
 import { Cover } from "./Cover.tsx";
 import { LoadError } from "./LoadError.tsx";
+import { SaveForLater } from "./SaveForLater.tsx";
 
 const MOST_SHOWN = 20;
 
@@ -17,6 +19,8 @@ export function SearchResults({ text, onRetry }: SearchResultsProps) {
   const [albums, setAlbums] = useState<FoundAlbum[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  // If this can't load, saving an album that's already there does no harm
+  const { saved } = useListenLater();
 
   useEffect(() => {
     const controller = new AbortController();
@@ -67,6 +71,15 @@ export function SearchResults({ text, onRetry }: SearchResultsProps) {
                 </span>
               </span>
             </a>
+            <SaveForLater
+              album={album}
+              saved={
+                saved?.some(
+                  (later) =>
+                    later.album.releaseGroupId === album.releaseGroupId,
+                ) ?? false
+              }
+            />
           </li>
         ))}
       </ul>

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { dismissSuggestion, type Suggestion } from "../data/suggestions.ts";
 import { suggestionHash } from "../lib/route.ts";
+import "../styles/row-actions.css";
 
 interface SuggestionActionsProps {
   suggestion: Suggestion;
@@ -26,7 +27,7 @@ export function SuggestionActions({
   }
 
   return (
-    <div className="suggestion-actions">
+    <div className="row-actions">
       <a
         className="link-button"
         href={suggestionHash(id)}
