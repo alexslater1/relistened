@@ -35,12 +35,7 @@ export async function logListen(
   listen: NewListen,
 ): Promise<string | null> {
   try {
-    // Checked again, as a failed try or another device may have added the album
-    const saved = findSaved(await loadAlbums(), picked);
-    const albumId = saved ? saved.id : await addAlbum(picked);
-    if (saved && !saved.releaseGroupId && picked.releaseGroupId) {
-      await linkAlbum(saved.id, picked);
-    }
+    const albumId = await saveAlbum(picked);
     await supabase
       .from("listens")
       .insert({
@@ -86,6 +81,17 @@ export async function deleteListen(id: number): Promise<string | null> {
   if (!error) return null;
   console.error(error);
   return "Couldn't delete the listen. Check your connection and try again.";
+}
+
+/** Saves an album if it's new, and returns the saved one's ID. */
+export async function saveAlbum(picked: PickedAlbum): Promise<number> {
+  // Loaded again, as a failed try or another device may have added the album
+  const saved = findSaved(await loadAlbums(), picked);
+  if (!saved) return addAlbum(picked);
+  if (!saved.releaseGroupId && picked.releaseGroupId) {
+    await linkAlbum(saved.id, picked);
+  }
+  return saved.id;
 }
 
 async function addAlbum(album: PickedAlbum): Promise<number> {

@@ -10,8 +10,12 @@ import {
 } from "vitest";
 import {
   albumQuery,
+  findAlbum,
+  pickAlbum,
   rankAlbums,
   searchAlbums,
+  usualTrackCount,
+  withoutEdition,
   type ReleaseGroup,
 } from "./musicbrainz.ts";
 
@@ -96,7 +100,78 @@ describe("rankAlbums", () => {
   });
 });
 
-describe("searchAlbums", () => {
+describe("withoutEdition", () => {
+  it.each([
+    ["Paper Lanterns (Deluxe Edition)", "Paper Lanterns"],
+    ["Paper Lanterns [2011 Remastered]", "Paper Lanterns"],
+    ["Paper Lanterns (Deluxe) [Remastered]", "Paper Lanterns"],
+    ["Paper Lanterns (Ann Mix - 2023 Remaster)", "Paper Lanterns"],
+    ["Paper Lanterns - 2011 Remaster", "Paper Lanterns"],
+    ["Paper Lanterns (Original Motion Picture Soundtrack)", "Paper Lanterns"],
+  ])("shortens %s", (title, expected) => {
+    expect(withoutEdition(title)).toBe(expected);
+  });
+
+  it.each([
+    "Paper Lanterns",
+    "Paper Lanterns (Ann's Version)",
+    "Paper Lanterns (Live in Leeds)",
+    "(Paper) Lanterns",
+    "Bonus Lanterns",
+    "Paper - Lanterns",
+  ])("leaves %s alone", (title) => {
+    expect(withoutEdition(title)).toBe(title);
+  });
+});
+
+describe("pickAlbum", () => {
+  const live = group({ id: "live", title: "Paper Lanterns Live", count: 9 });
+
+  it("prefers the same title, however it's punctuated", () => {
+    const studio = group({ id: "studio", title: "Paper / Lanterns" });
+    const picked = pickAlbum([live, studio], "paper/lanterns");
+    expect(picked?.releaseGroupId).toBe("studio");
+  });
+
+  it("picks the best known of several with the same title", () => {
+    const groups = [group({ id: "a", count: 2 }), group({ id: "b", count: 5 })];
+    expect(pickAlbum(groups, "Paper Lanterns")?.releaseGroupId).toBe("b");
+  });
+
+  it("takes the first when only an edition has that title", () => {
+    const groups = [group({ id: "first" }), live];
+    expect(pickAlbum(groups, "Paper Lanterns XX")?.releaseGroupId).toBe(
+      "first",
+    );
+  });
+
+  it("finds nothing among no albums", () => {
+    expect(pickAlbum([], "Paper Lanterns")).toBeUndefined();
+  });
+});
+
+/** An edition with this many tracks on each disc. */
+function release(...discs: number[]) {
+  return { media: discs.map((tracks) => ({ "track-count": tracks })) };
+}
+
+describe("usualTrackCount", () => {
+  it("takes the count most editions share, adding up discs", () => {
+    const editions = [release(20), release(6, 6), release(12), release(12, 11)];
+    expect(usualTrackCount(editions)).toBe(12);
+  });
+
+  it("takes the lowest when there's a tie", () => {
+    expect(usualTrackCount([release(15), release(12)])).toBe(12);
+  });
+
+  it("ignores editions without a track count", () => {
+    expect(usualTrackCount([release(0), release(), release(10)])).toBe(10);
+    expect(usualTrackCount([release()])).toBeNull();
+  });
+});
+
+describe("searching", () => {
   const request = vi.fn<typeof fetch>();
   const onBusy = vi.fn();
   const busy = () => new Response("{}", { status: 503 });
@@ -126,6 +201,32 @@ describe("searchAlbums", () => {
     result.catch(() => {}); // each test checks it once the time has passed
     return result;
   }
+
+  it("finds the album a deluxe edition belongs to and its track count", async () => {
+    request.mockImplementationOnce(async () => found());
+    request.mockImplementationOnce(async () => busy());
+    request.mockImplementationOnce(async () =>
+      Response.json({ releases: [release(10), release(10), release(18)] }),
+    );
+    const result = findAlbum(
+      "Paper Lanterns (Deluxe)",
+      "The Example Band",
+      new AbortController().signal,
+    );
+    await vi.advanceTimersByTimeAsync(4000);
+    expect(await result).toMatchObject({
+      album: { releaseGroupId: "group-1" },
+      trackCount: 10,
+    });
+    const [search, editions] = request.mock.calls.map(
+      ([address]) => new URL(String(address)).searchParams,
+    );
+    expect(search.get("query")).toBe(
+      '(releasegroup:"Paper Lanterns" OR release:"Paper Lanterns") AND ' +
+        `artist:"The Example Band" AND ${TYPES}`,
+    );
+    expect(editions.get("release-group")).toBe("group-1");
+  });
 
   it("tries again about a second apart while MusicBrainz is busy", async () => {
     request.mockImplementationOnce(async () => busy());

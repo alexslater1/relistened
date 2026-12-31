@@ -11,7 +11,7 @@ export interface Play {
   /** Spotify's ID for the edition of the album it was played from. */
   spotifyId: string;
   title: string;
-  /** The album's artist, who may not be the track's. */
+  /** The album's first artist, who may not be the track's. */
   artist: string;
   /** Anything that tells the album's tracks apart. */
   track: string;

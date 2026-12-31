@@ -28,7 +28,7 @@ export default function App() {
     if (route.screen === "album") {
       return <AlbumPage key={route.id} id={route.id} owner={owner} />;
     }
-    if (route.screen === "suggested") return <Suggested />;
+    if (route.screen === "suggested") return <Suggested owner={owner} />;
     if (route.screen !== "albums" && route.screen !== "login") {
       if (owner === null) return <p className="lede">Loading…</p>;
       // The address keeps the screen, so it opens after logging in
