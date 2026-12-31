@@ -48,6 +48,11 @@
   cursor: pointer;
 }
 
+.form .cancel {
+  border-color: var(--border);
+  color: var(--ink);
+}
+
 .form button:disabled {
   opacity: 0.6;
   cursor: default;

@@ -5,14 +5,16 @@ import "../styles/form.css";
 import { ScoreInput } from "./ScoreInput.tsx";
 
 interface ListenFormProps {
-  /** The album's latest score, or null if this is its first listen. */
-  lastScore: number | null;
+  /** What the form opens with. The score is null if it should start empty. */
+  initial: Omit<NewListen, "score"> & { score: number | null };
   /** Saves the listen, or returns a message saying why it couldn't. */
   onSave(listen: NewListen): Promise<string | null>;
+  /** Adds a Cancel button. */
+  onCancel?(): void;
 }
 
-export function ListenForm({ lastScore, onSave }: ListenFormProps) {
-  const [score, setScore] = useState(lastScore?.toFixed(1) ?? "");
+export function ListenForm({ initial, onSave, onCancel }: ListenFormProps) {
+  const [score, setScore] = useState(initial.score?.toFixed(1) ?? "");
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -43,19 +45,29 @@ export function ListenForm({ lastScore, onSave }: ListenFormProps) {
         <input
           type="date"
           name="date"
-          defaultValue={today()}
+          defaultValue={initial.listenedOn}
           max={today()}
           required
         />
       </label>
       <label>
         Note (optional)
-        <textarea name="note" rows={4} />
+        <textarea name="note" rows={4} defaultValue={initial.note ?? ""} />
       </label>
       {problem && <p role="alert">{problem}</p>}
       <button type="submit" disabled={busy}>
         {busy ? "Saving…" : "Save"}
       </button>
+      {onCancel && (
+        <button
+          className="cancel"
+          type="button"
+          disabled={busy}
+          onClick={onCancel}
+        >
+          Cancel
+        </button>
+      )}
     </form>
   );
 }

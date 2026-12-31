@@ -57,6 +57,37 @@ export async function logListen(
   }
 }
 
+/** Saves changes to a listen, or returns a message saying why it couldn't. */
+export async function updateListen(
+  id: number,
+  listen: NewListen,
+): Promise<string | null> {
+  const { data, error } = await supabase
+    .from("listens")
+    .update({
+      listened_on: listen.listenedOn,
+      score: listen.score,
+      note: listen.note,
+    })
+    .eq("id", id)
+    .select("id");
+  if (error) {
+    console.error(error);
+    return "Couldn't save the listen. Check your connection and try again.";
+  }
+  // It may have been deleted on another device, which isn't an error
+  if (data.length === 0) return "This listen has been deleted.";
+  return null;
+}
+
+/** Deletes a listen, or returns a message saying why it couldn't. */
+export async function deleteListen(id: number): Promise<string | null> {
+  const { error } = await supabase.from("listens").delete().eq("id", id);
+  if (!error) return null;
+  console.error(error);
+  return "Couldn't delete the listen. Check your connection and try again.";
+}
+
 async function addAlbum(album: PickedAlbum): Promise<number> {
   const { data } = await supabase
     .from("albums")

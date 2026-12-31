@@ -1,9 +1,12 @@
 import { useState } from "react";
 import { ScoreChart } from "../charts/ScoreChart.tsx";
 import { Cover } from "../components/Cover.tsx";
+import { ListenActions } from "../components/ListenActions.tsx";
+import { ListenForm } from "../components/ListenForm.tsx";
 import { LoadError } from "../components/LoadError.tsx";
+import { updateListen } from "../data/albums.ts";
 import { useAlbums } from "../data/useAlbums.ts";
-import type { Album } from "../lib/albums.ts";
+import type { Album, NewListen } from "../lib/albums.ts";
 import { longDate } from "../lib/dates.ts";
 import { logHash } from "../lib/route.ts";
 import "../styles/album-page.css";
@@ -15,12 +18,13 @@ interface AlbumPageProps {
 
 /** An album's scores over time, with one listen in full below. */
 export function AlbumPage({ id, owner }: AlbumPageProps) {
-  const { albums, failed, retry } = useAlbums();
+  const { albums, failed, reload } = useAlbums();
+  const [editing, setEditing] = useState(false);
   const album = albums?.find((saved) => saved.id === id);
 
   function content() {
     if (failed) {
-      return <LoadError message="Couldn't load the album." onRetry={retry} />;
+      return <LoadError message="Couldn't load the album." onRetry={reload} />;
     }
     if (!albums) return <p className="lede">Loading…</p>;
     if (!album)
@@ -36,13 +40,19 @@ export function AlbumPage({ id, owner }: AlbumPageProps) {
           </div>
         </header>
         {album.listens.length > 0 ? (
-          <Scores listens={album.listens} />
+          <Scores
+            listens={album.listens}
+            owner={owner}
+            editing={editing}
+            onEditing={setEditing}
+            onChange={reload}
+          />
         ) : (
           <p className="lede">No listens have been logged yet.</p>
         )}
-        {owner && (
+        {owner && !editing && (
           <a className="link-button" href={logHash(album)}>
-            Log again
+            {album.listens.length > 0 ? "Log again" : "Log a listen"}
           </a>
         )}
       </>
@@ -59,23 +69,56 @@ export function AlbumPage({ id, owner }: AlbumPageProps) {
   );
 }
 
-function Scores({ listens }: Pick<Album, "listens">) {
-  const [selected, setSelected] = useState(listens.length - 1);
+interface ScoresProps extends Pick<Album, "listens"> {
+  owner: boolean | null;
+  editing: boolean;
+  onEditing(editing: boolean): void;
+  /** Loads the listens again after one has been changed or deleted. */
+  onChange(): Promise<void>;
+}
+
+function Scores({ listens, owner, editing, onEditing, onChange }: ScoresProps) {
+  // Kept by ID, as changing a listen's date can move it along the chart
+  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const found = listens.findIndex((listen) => listen.id === selectedId);
+  const selected = found === -1 ? listens.length - 1 : found;
   const listen = listens[selected];
+
+  function select(index: number) {
+    setSelectedId(listens[index].id);
+  }
+
+  async function save(changed: NewListen) {
+    const problem = await updateListen(listen.id, changed);
+    if (problem) return problem;
+    setSelectedId(listen.id);
+    await onChange();
+    onEditing(false);
+    return null;
+  }
+
+  if (owner && editing) {
+    return (
+      <>
+        <h2 className="edit-heading">Edit listen</h2>
+        <ListenForm
+          initial={listen}
+          onSave={save}
+          onCancel={() => onEditing(false)}
+        />
+      </>
+    );
+  }
 
   return (
     <>
-      <ScoreChart
-        listens={listens}
-        selected={selected}
-        onSelect={setSelected}
-      />
+      <ScoreChart listens={listens} selected={selected} onSelect={select} />
       {listens.length > 1 && (
         <div className="listen-steps">
           <button
             type="button"
             disabled={selected === 0}
-            onClick={() => setSelected(selected - 1)}
+            onClick={() => select(selected - 1)}
           >
             Earlier
           </button>
@@ -85,7 +128,7 @@ function Scores({ listens }: Pick<Album, "listens">) {
           <button
             type="button"
             disabled={selected === listens.length - 1}
-            onClick={() => setSelected(selected + 1)}
+            onClick={() => select(selected + 1)}
           >
             Later
           </button>
@@ -96,6 +139,14 @@ function Scores({ listens }: Pick<Album, "listens">) {
         <p>{longDate(listen.listenedOn)}</p>
         {listen.note && <p className="note">{listen.note}</p>}
       </section>
+      {owner && (
+        <ListenActions
+          key={listen.id}
+          listen={listen}
+          onEdit={() => onEditing(true)}
+          onDeleted={onChange}
+        />
+      )}
     </>
   );
 }

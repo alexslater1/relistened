@@ -2,7 +2,7 @@
 
 A log of the albums I listen to. Each listen gets a score out of 10, so I can see how my opinion of an album changes over time.
 
-The site is at [alexslater1.github.io/relistened](https://alexslater1.github.io/relistened/). It opens on every album I've logged, ordered by its latest score. An album's page has a chart of its scores, and picking one shows that listen's date and note. Logging in lets me search for an album and log a listen.
+The site is at [alexslater1.github.io/relistened](https://alexslater1.github.io/relistened/). It opens on every album I've logged, ordered by its latest score. An album's page has a chart of its scores, and picking one shows that listen's date and note. Logging in lets me search for an album and log a listen, or edit and delete old ones.
 
 ![An album's page, with a line chart of four scores rising from 6.5 to 9.1 and one listen's score, date and note below](docs/album-page.png)
 

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { Album } from "../lib/albums.ts";
 import { loadAlbums } from "./albums.ts";
 
@@ -6,19 +6,26 @@ import { loadAlbums } from "./albums.ts";
 export function useAlbums() {
   const [albums, setAlbums] = useState<Album[] | null>(null);
   const [failed, setFailed] = useState(false);
-  const [attempt, setAttempt] = useState(0);
+
+  /** Loads them again, keeping the old ones until the new ones arrive. */
+  const reload = useCallback(
+    () =>
+      loadAlbums().then(
+        (loaded) => {
+          setAlbums(loaded);
+          setFailed(false);
+        },
+        (error) => {
+          console.error(error);
+          setFailed(true);
+        },
+      ),
+    [],
+  );
 
   useEffect(() => {
-    loadAlbums().then(setAlbums, (error) => {
-      console.error(error);
-      setFailed(true);
-    });
-  }, [attempt]);
+    reload();
+  }, [reload]);
 
-  function retry() {
-    setFailed(false);
-    setAttempt(attempt + 1);
-  }
-
-  return { albums, failed, retry };
+  return { albums, failed, reload };
 }

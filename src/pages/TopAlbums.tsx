@@ -7,11 +7,11 @@ import "../styles/album-list.css";
 
 /** Every logged album, highest latest score first. */
 export function TopAlbums({ owner }: { owner: boolean | null }) {
-  const { albums, failed, retry } = useAlbums();
+  const { albums, failed, reload } = useAlbums();
 
   function list() {
     if (failed) {
-      return <LoadError message="Couldn't load the albums." onRetry={retry} />;
+      return <LoadError message="Couldn't load the albums." onRetry={reload} />;
     }
     if (!albums) return <p className="lede">Loading…</p>;
     const ranked = rankByLatestScore(albums);

@@ -5,12 +5,12 @@ import { LoadError } from "../components/LoadError.tsx";
 import { logListen } from "../data/albums.ts";
 import { useAlbums } from "../data/useAlbums.ts";
 import { findSaved, type NewListen, type PickedAlbum } from "../lib/albums.ts";
-import { longDate } from "../lib/dates.ts";
+import { longDate, today } from "../lib/dates.ts";
 import "../styles/log.css";
 
 /** The form for logging a listen to an album, whether or not it's new. */
 export function Log({ album }: { album: PickedAlbum }) {
-  const { albums, failed, retry } = useAlbums();
+  const { albums, failed, reload } = useAlbums();
   const [logged, setLogged] = useState<NewListen | null>(null);
 
   async function save(listen: NewListen) {
@@ -25,7 +25,7 @@ export function Log({ album }: { album: PickedAlbum }) {
         <h1>Log a listen</h1>
         <LoadError
           message="Couldn't load your earlier listens."
-          onRetry={retry}
+          onRetry={reload}
         />
       </>
     );
@@ -63,7 +63,14 @@ export function Log({ album }: { album: PickedAlbum }) {
           Log another album
         </a>
       ) : (
-        <ListenForm lastScore={last?.score ?? null} onSave={save} />
+        <ListenForm
+          initial={{
+            listenedOn: today(),
+            score: last?.score ?? null,
+            note: null,
+          }}
+          onSave={save}
+        />
       )}
     </>
   );
