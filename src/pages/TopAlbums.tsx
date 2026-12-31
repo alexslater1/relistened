@@ -1,5 +1,6 @@
 import { AlbumFilter } from "../components/AlbumFilter.tsx";
 import { Cover } from "../components/Cover.tsx";
+import { DownloadLog } from "../components/DownloadLog.tsx";
 import { LoadError } from "../components/LoadError.tsx";
 import { useAlbums } from "../data/useAlbums.ts";
 import {
@@ -61,6 +62,7 @@ export function TopAlbums({ filters, owner }: TopAlbumsProps) {
         )}
       </div>
       {list()}
+      {albums && owner && <DownloadLog />}
     </>
   );
 }

@@ -1,0 +1,29 @@
+.download-log {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.download-log button {
+  height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.download-log button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.download-log p {
+  margin: 0;
+  padding: 10px 16px;
+  background: var(--wash);
+  border-radius: 8px;
+}

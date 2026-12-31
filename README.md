@@ -14,6 +14,10 @@ Plays come from [ListenBrainz](https://listenbrainz.org/), which reads them from
 
 Only I can log in, with the link in the top bar, and there's no way to sign up. Logging out only affects the device it's done on.
 
+## Download everything
+
+When I'm logged in, **Download everything logged**, below Top albums, saves one dated JSON file with every album, listen, listen-later entry and suggestion, including dismissed suggestions. It's read fresh from the database, with every field. An `album_id` or `listen_id` is the `id` of that album or listen in the same file. If any of it can't be read, there's a message instead of a file with listens missing.
+
 ## Run it yourself
 
 It needs [Node.js](https://nodejs.org/) 24, the version in `.nvmrc`.
