@@ -60,14 +60,17 @@ export async function searchAlbums(
   }
 }
 
-/** The search, where each word can be in the title or the artist's name. */
+/**
+ * The search, where each word can be in the album's title, the title of one of
+ * its editions or the artist's name.
+ */
 export function albumQuery(text: string): string {
   const words = text.trim().split(/\s+/);
   const spelt = words.filter((word) => /[\p{L}\p{N}]/u.test(word));
   // A title can be only symbols, such as "÷"
   const matches = (spelt.length > 0 ? spelt : words).map((word) => {
     const quoted = `"${word.replace(/["\\]/g, "\\$&")}"`;
-    return `(releasegroup:${quoted} OR artist:${quoted})`;
+    return `(releasegroup:${quoted} OR release:${quoted} OR artist:${quoted})`;
   });
   return [
     ...matches,

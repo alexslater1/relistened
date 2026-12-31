@@ -29,17 +29,17 @@ function group(changes: Partial<ReleaseGroup>): ReleaseGroup {
 }
 
 describe("albumQuery", () => {
-  it("looks for each word in the title or the artist", () => {
+  it("looks for each word in the title, an edition's title or the artist", () => {
     expect(albumQuery("  paper  example ")).toBe(
-      '(releasegroup:"paper" OR artist:"paper") AND ' +
-        '(releasegroup:"example" OR artist:"example") AND ' +
+      '(releasegroup:"paper" OR release:"paper" OR artist:"paper") AND ' +
+        '(releasegroup:"example" OR release:"example" OR artist:"example") AND ' +
         TYPES,
     );
   });
 
   it("escapes quotes and backslashes", () => {
     expect(albumQuery('7"\\')).toBe(
-      `(releasegroup:"7\\"\\\\" OR artist:"7\\"\\\\") AND ${TYPES}`,
+      `(releasegroup:"7\\"\\\\" OR release:"7\\"\\\\" OR artist:"7\\"\\\\") AND ${TYPES}`,
     );
   });
 
@@ -49,7 +49,7 @@ describe("albumQuery", () => {
 
   it("keeps a title that's only symbols", () => {
     expect(albumQuery("÷")).toBe(
-      `(releasegroup:"÷" OR artist:"÷") AND ${TYPES}`,
+      `(releasegroup:"÷" OR release:"÷" OR artist:"÷") AND ${TYPES}`,
     );
   });
 });

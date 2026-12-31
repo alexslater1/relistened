@@ -10,7 +10,7 @@ import "../styles/log.css";
 
 /** The form for logging a listen to an album, whether or not it's new. */
 export function Log({ album }: { album: PickedAlbum }) {
-  const { albums, failed, reload } = useAlbums();
+  const { albums, failed, retry } = useAlbums();
   const [logged, setLogged] = useState<NewListen | null>(null);
 
   async function save(listen: NewListen) {
@@ -25,7 +25,7 @@ export function Log({ album }: { album: PickedAlbum }) {
         <h1>Log a listen</h1>
         <LoadError
           message="Couldn't load your earlier listens."
-          onRetry={reload}
+          onRetry={retry}
         />
       </>
     );

@@ -18,13 +18,13 @@ interface AlbumPageProps {
 
 /** An album's scores over time, with one listen in full below. */
 export function AlbumPage({ id, owner }: AlbumPageProps) {
-  const { albums, failed, reload } = useAlbums();
+  const { albums, failed, reload, retry } = useAlbums();
   const [editing, setEditing] = useState(false);
   const album = albums?.find((saved) => saved.id === id);
 
   function content() {
     if (failed) {
-      return <LoadError message="Couldn't load the album." onRetry={reload} />;
+      return <LoadError message="Couldn't load the album." onRetry={retry} />;
     }
     if (!albums) return <p className="lede">Loading…</p>;
     if (!album)

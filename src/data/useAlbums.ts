@@ -27,5 +27,12 @@ export function useAlbums() {
     reload();
   }, [reload]);
 
-  return { albums, failed, reload };
+  /** Starts again after a failure, showing that it's loading. */
+  function retry() {
+    setAlbums(null);
+    setFailed(false);
+    reload();
+  }
+
+  return { albums, failed, reload, retry };
 }
