@@ -4,9 +4,9 @@ import { Cover } from "../components/Cover.tsx";
 import { ListenActions } from "../components/ListenActions.tsx";
 import { ListenForm } from "../components/ListenForm.tsx";
 import { LoadError } from "../components/LoadError.tsx";
-import { saveTracks, updateListen } from "../data/albums.ts";
+import { updateListen } from "../data/albums.ts";
 import { useAlbums } from "../data/useAlbums.ts";
-import type { Album, NewListen } from "../lib/albums.ts";
+import type { Album, AlbumChanges, NewListen } from "../lib/albums.ts";
 import { longDate } from "../lib/dates.ts";
 import { logHash } from "../lib/route.ts";
 import "../styles/album-page.css";
@@ -39,6 +39,7 @@ export function AlbumPage({ id, listenId, owner }: AlbumPageProps) {
             <h1>{album.title}</h1>
             <p>{album.artist}</p>
             {album.type && <p>{album.type}</p>}
+            {album.heardBefore && <p>Heard before logging</p>}
           </div>
         </header>
         {album.listens.length > 0 ? (
@@ -102,10 +103,9 @@ function Scores({
     setSelectedId(listens[index].id);
   }
 
-  async function save(changed: NewListen, tracks: string[] | null) {
-    const problem = await updateListen(listen.id, changed);
+  async function save(changed: NewListen, changes: AlbumChanges) {
+    const problem = await updateListen(listen.id, changed, changes);
     if (problem) return problem;
-    if (tracks) await saveTracks(album.id, tracks);
     setSelectedId(listen.id);
     await onChange();
     onEditing(false);
@@ -120,6 +120,7 @@ function Scores({
           initial={listen}
           releaseGroupId={album.releaseGroupId}
           tracks={album.tracks}
+          heardBefore={selected === 0 ? album.heardBefore : null}
           onSave={save}
           onCancel={() => onEditing(false)}
         />

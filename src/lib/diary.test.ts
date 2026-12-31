@@ -10,6 +10,7 @@ function album(id: number, ...listens: [id: number, listenedOn: string][]) {
     artist: "The Tin Harbour",
     type: null,
     tracks: null,
+    heardBefore: false,
     listens: listens.map(([id, listenedOn]) => ({
       id,
       listenedOn,

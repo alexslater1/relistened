@@ -1,6 +1,7 @@
 import {
   findSaved,
   type Album,
+  type AlbumChanges,
   type NewListen,
   type PickedAlbum,
 } from "../lib/albums.ts";
@@ -16,7 +17,7 @@ export async function loadAlbums(): Promise<Album[]> {
     const { data } = await supabase
       .from("albums")
       .select(
-        "id, releaseGroupId:release_group_id, title, artist, type, tracks, listens(id, listenedOn:listened_on, score, note, favouriteTracks:favourite_tracks)",
+        "id, releaseGroupId:release_group_id, title, artist, type, tracks, heardBefore:heard_before, listens(id, listenedOn:listened_on, score, note, favouriteTracks:favourite_tracks)",
       )
       .order("id")
       .order("listened_on", { referencedTable: "listens" })
@@ -29,17 +30,16 @@ export async function loadAlbums(): Promise<Album[]> {
   }
 }
 
-/**
- * Saves a listen and returns its ID, or a message saying why it couldn't. Any
- * `tracks` are saved with the album.
- */
+/** Saves a listen and returns its ID, or a message saying why it couldn't. */
 export async function logListen(
   picked: PickedAlbum,
   listen: NewListen,
-  tracks: string[] | null,
+  changes: AlbumChanges,
 ): Promise<{ id: number } | { problem: string }> {
   try {
     const albumId = await saveAlbum(picked);
+    // Before the listen, so trying again after a failure can't log it twice
+    await updateAlbum(albumId, changes);
     const { data } = await supabase
       .from("listens")
       .insert({
@@ -52,7 +52,6 @@ export async function logListen(
       .select("id")
       .single<{ id: number }>()
       .throwOnError();
-    if (tracks) await saveTracks(albumId, tracks);
     return data;
   } catch (error) {
     console.error(error);
@@ -66,24 +65,29 @@ export async function logListen(
 export async function updateListen(
   id: number,
   listen: NewListen,
+  changes: AlbumChanges,
 ): Promise<string | null> {
-  const { data, error } = await supabase
-    .from("listens")
-    .update({
-      listened_on: listen.listenedOn,
-      score: listen.score,
-      note: listen.note,
-      favourite_tracks: listen.favouriteTracks,
-    })
-    .eq("id", id)
-    .select("id");
-  if (error) {
+  try {
+    const { data } = await supabase
+      .from("listens")
+      .update({
+        listened_on: listen.listenedOn,
+        score: listen.score,
+        note: listen.note,
+        favourite_tracks: listen.favouriteTracks,
+      })
+      .eq("id", id)
+      .select("albumId:album_id")
+      .overrideTypes<{ albumId: number }[], { merge: false }>()
+      .throwOnError();
+    // It may have been deleted on another device, which isn't an error
+    if (data.length === 0) return "This listen has been deleted.";
+    await updateAlbum(data[0].albumId, changes);
+    return null;
+  } catch (error) {
     console.error(error);
     return "Couldn't save the listen. Check your connection and try again.";
   }
-  // It may have been deleted on another device, which isn't an error
-  if (data.length === 0) return "This listen has been deleted.";
-  return null;
 }
 
 /** Deletes a listen, or returns a message saying why it couldn't. */
@@ -92,18 +96,6 @@ export async function deleteListen(id: number): Promise<string | null> {
   if (!error) return null;
   console.error(error);
   return "Couldn't delete the listen. Check your connection and try again.";
-}
-
-/** Saves an album's track list. If that fails, the next form fetches it again. */
-export async function saveTracks(
-  albumId: number,
-  tracks: string[],
-): Promise<void> {
-  const { error } = await supabase
-    .from("albums")
-    .update({ tracks })
-    .eq("id", albumId);
-  if (error) console.error(error);
 }
 
 /** Saves an album if it's new, and returns the saved one's ID. */
@@ -137,6 +129,21 @@ async function linkAlbum(id: number, found: PickedAlbum): Promise<void> {
   await supabase
     .from("albums")
     .update({ release_group_id: found.releaseGroupId, type: found.type })
+    .eq("id", id)
+    .throwOnError();
+}
+
+async function updateAlbum(
+  id: number,
+  { tracks, heardBefore }: AlbumChanges,
+): Promise<void> {
+  if (tracks === null && heardBefore === null) return;
+  await supabase
+    .from("albums")
+    .update({
+      ...(tracks !== null && { tracks }),
+      ...(heardBefore !== null && { heard_before: heardBefore }),
+    })
     .eq("id", id)
     .throwOnError();
 }

@@ -21,12 +21,23 @@ export interface Listen extends NewListen {
   id: number;
 }
 
-export interface Album extends PickedAlbum {
+export interface SavedAlbum extends PickedAlbum {
   id: number;
+}
+
+export interface Album extends SavedAlbum {
   /** Titles in order, or null until they've been fetched. */
   tracks: string[] | null;
+  /** Whether it had been heard before it was first logged. */
+  heardBefore: boolean;
   /** Oldest first. */
   listens: Listen[];
+}
+
+/** What a listen's form can change about its album. Null leaves that part alone. */
+export interface AlbumChanges {
+  tracks: string[] | null;
+  heardBefore: boolean | null;
 }
 
 /** What Top albums is narrowed to. Null leaves that part open. */

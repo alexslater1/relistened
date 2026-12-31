@@ -23,7 +23,14 @@ function picked(changes: Partial<PickedAlbum> = {}): PickedAlbum {
 }
 
 function saved(id: number, changes: Partial<Album> = {}): Album {
-  return { ...picked(), id, tracks: null, listens: [], ...changes };
+  return {
+    ...picked(),
+    id,
+    tracks: null,
+    heardBefore: false,
+    listens: [],
+    ...changes,
+  };
 }
 
 function playedOn(listenedOn: string) {

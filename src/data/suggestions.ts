@@ -1,4 +1,4 @@
-import type { Album } from "../lib/albums.ts";
+import type { SavedAlbum } from "../lib/albums.ts";
 import {
   findListens,
   groupByAlbum,
@@ -17,7 +17,7 @@ const CHECK_AGAIN_MS = 7 * 24 * 60 * 60 * 1000;
 export interface Suggestion {
   id: number;
   startedAt: string;
-  album: Omit<Album, "listens" | "tracks">;
+  album: SavedAlbum;
 }
 
 /** What an album on Spotify turned out to be. */

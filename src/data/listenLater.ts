@@ -1,11 +1,11 @@
-import type { Album, PickedAlbum } from "../lib/albums.ts";
+import type { PickedAlbum, SavedAlbum } from "../lib/albums.ts";
 import { saveAlbum } from "./albums.ts";
 import { supabase } from "./supabase.ts";
 
 /** An album waiting to be heard. */
 export interface SavedForLater {
   addedAt: string;
-  album: Omit<Album, "listens" | "tracks">;
+  album: SavedAlbum;
 }
 
 /** Albums saved to listen to later and not logged since, newest first. */

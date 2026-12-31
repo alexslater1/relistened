@@ -27,7 +27,7 @@ export function FavouriteTracks({
     <fieldset className="favourite-tracks">
       <legend>Favourite tracks (optional)</legend>
       {titles.map((title) => (
-        <label key={title}>
+        <label key={title} className="tick">
           <input
             type="checkbox"
             name="favourite"

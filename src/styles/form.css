@@ -30,6 +30,23 @@
   resize: vertical;
 }
 
+.form .tick {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.form input[type="checkbox"] {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--accent-text);
+}
+
 .form [role="alert"] {
   margin: 0;
   padding: 10px 16px;

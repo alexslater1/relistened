@@ -5,7 +5,12 @@ import { LoadError } from "../components/LoadError.tsx";
 import { logListen } from "../data/albums.ts";
 import { linkListen, type Suggestion } from "../data/suggestions.ts";
 import { useAlbums } from "../data/useAlbums.ts";
-import { findSaved, type NewListen, type PickedAlbum } from "../lib/albums.ts";
+import {
+  findSaved,
+  type AlbumChanges,
+  type NewListen,
+  type PickedAlbum,
+} from "../lib/albums.ts";
 import { longDate, today } from "../lib/dates.ts";
 import "../styles/log.css";
 
@@ -21,8 +26,8 @@ export function Log({ album, suggestion }: LogProps) {
   const [logged, setLogged] = useState<NewListen | null>(null);
   const [stillSuggested, setStillSuggested] = useState(false);
 
-  async function save(listen: NewListen, tracks: string[] | null) {
-    const result = await logListen(album, listen, tracks);
+  async function save(listen: NewListen, changes: AlbumChanges) {
+    const result = await logListen(album, listen, changes);
     if ("problem" in result) return result.problem;
     // The listen is safe by now, so saving again would log it twice
     if (suggestion && !(await linkListen(suggestion.id, result.id))) {
@@ -95,6 +100,7 @@ export function Log({ album, suggestion }: LogProps) {
           }}
           releaseGroupId={releaseGroupId}
           tracks={saved?.tracks ?? null}
+          heardBefore={last ? null : (saved?.heardBefore ?? false)}
           onSave={save}
         />
       )}

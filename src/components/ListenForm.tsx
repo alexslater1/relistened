@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTracks } from "../data/useTracks.ts";
-import type { NewListen } from "../lib/albums.ts";
+import type { AlbumChanges, NewListen } from "../lib/albums.ts";
 import { today } from "../lib/dates.ts";
 import "../styles/form.css";
 import { FavouriteTracks } from "./FavouriteTracks.tsx";
@@ -14,10 +14,12 @@ interface ListenFormProps {
   /** The album's saved track list, or null if it has to be fetched. */
   tracks: string[] | null;
   /**
-   * Saves the listen, or returns a message saying why it couldn't. `fetched`
-   * is the album's track list if it wasn't saved before.
+   * Whether the album had been heard before it was logged, or null to leave the
+   * question out, as only its first listen asks.
    */
-  onSave(listen: NewListen, fetched: string[] | null): Promise<string | null>;
+  heardBefore: boolean | null;
+  /** Saves the listen, or returns a message saying why it couldn't. */
+  onSave(listen: NewListen, changes: AlbumChanges): Promise<string | null>;
   /** Adds a Cancel button. */
   onCancel?(): void;
 }
@@ -26,6 +28,7 @@ export function ListenForm({
   initial,
   releaseGroupId,
   tracks,
+  heardBefore,
   onSave,
   onCancel,
 }: ListenFormProps) {
@@ -45,7 +48,10 @@ export function ListenForm({
           note: String(form.get("note")).trim() || null,
           favouriteTracks: form.getAll("favourite").map(String),
         },
-        fetched?.length ? fetched : null,
+        {
+          tracks: fetched?.length ? fetched : null,
+          heardBefore: heardBefore === null ? null : form.has("heard-before"),
+        },
       ),
     );
     setBusy(false);
@@ -70,6 +76,16 @@ export function ListenForm({
           required
         />
       </label>
+      {heardBefore !== null && (
+        <label className="tick">
+          <input
+            type="checkbox"
+            name="heard-before"
+            defaultChecked={heardBefore}
+          />
+          I&apos;d already heard this album
+        </label>
+      )}
       <label>
         Note (optional)
         <textarea name="note" rows={4} defaultValue={initial.note ?? ""} />
