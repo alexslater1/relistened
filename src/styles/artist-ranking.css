@@ -1,0 +1,51 @@
+.artist-ranking {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.artist-ranking li {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.artist-ranking .artist {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.artist-ranking .albums {
+  flex: none;
+  margin-left: auto;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.artist-ranking strong {
+  flex: none;
+  min-width: 44px;
+  margin-left: auto;
+  color: var(--accent-text);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.artist-ranking .albums + strong {
+  margin-left: 0;
+}
+
+.show-all {
+  height: 44px;
+  margin-top: 12px;
+  padding: 0 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}

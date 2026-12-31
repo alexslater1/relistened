@@ -114,7 +114,7 @@ export function filterRanked(
 export function uniqueNames(names: string[]): string[] {
   const unique = new Map<string, string>();
   for (const name of names) {
-    const key = plain(name);
+    const key = plainName(name);
     if (!unique.has(key)) unique.set(key, name);
   }
   return [...unique.values()].toSorted((a, b) => a.localeCompare(b));
@@ -122,15 +122,18 @@ export function uniqueNames(names: string[]): string[] {
 
 /** Whether two names match, ignoring capitals and styles of punctuation. */
 export function isSameName(a: string, b: string): boolean {
-  return plain(a) === plain(b);
+  return plainName(a) === plainName(b);
 }
 
 function lastPlayed(album: Album): string {
   return album.listens.at(-1)?.listenedOn ?? "";
 }
 
-/** MusicBrainz uses curly quotes and long dashes, which nobody types. */
-function plain(name: string): string {
+/**
+ * A name without its capitals and styles of punctuation, for matching.
+ * MusicBrainz uses curly quotes and long dashes, which nobody types.
+ */
+export function plainName(name: string): string {
   return name
     .normalize("NFKC")
     .toLowerCase()

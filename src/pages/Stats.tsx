@@ -1,10 +1,17 @@
 import { ScoreSpread } from "../charts/ScoreSpread.tsx";
+import { ArtistRanking } from "../components/ArtistRanking.tsx";
 import { LoadError } from "../components/LoadError.tsx";
 import { PeriodFilter } from "../components/PeriodFilter.tsx";
 import { useAlbums } from "../data/useAlbums.ts";
 import type { Album } from "../lib/albums.ts";
 import { wholeLog, type Period } from "../lib/period.ts";
-import { countTotals, spreadScores } from "../lib/stats.ts";
+import {
+  artistStats,
+  countTotals,
+  rankByAverage,
+  rankByListens,
+  spreadScores,
+} from "../lib/stats.ts";
 import "../styles/stats.css";
 
 /** How much was listened to in a period, or ever if it's null. */
@@ -32,6 +39,7 @@ export function Stats({ period }: { period: Period | null }) {
     if (listens === 0) {
       return <p className="lede">No listens in this period.</p>;
     }
+    const artists = artistStats(albums, period);
     return (
       <>
         <dl className="totals">
@@ -57,6 +65,10 @@ export function Stats({ period }: { period: Period | null }) {
           Each album counts once, by its latest score in the period. 8 covers
           8.0 to 8.9, and 10 is only 10.0.
         </p>
+        <h2 className="stats-heading">Top artists by average score</h2>
+        <ArtistRanking artists={rankByAverage(artists)} shows="average" />
+        <h2 className="stats-heading">Top artists by listens</h2>
+        <ArtistRanking artists={rankByListens(artists)} shows="listens" />
       </>
     );
   }

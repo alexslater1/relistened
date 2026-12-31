@@ -1,4 +1,4 @@
-import type { Album, Listen } from "./albums.ts";
+import { plainName, type Album, type Listen } from "./albums.ts";
 import { isWithin, type Period } from "./period.ts";
 
 export interface Totals {
@@ -7,6 +7,15 @@ export interface Totals {
   albums: number;
   /** Albums first logged in the period that hadn't been heard before. */
   newAlbums: number;
+}
+
+export interface ArtistStats {
+  artist: string;
+  /** Albums listened to, however many times. */
+  albums: number;
+  listens: number;
+  /** The average of each album's latest score in the period. */
+  average: number;
 }
 
 /** Adds up the listens in a period, or all of them if it's null. */
@@ -35,6 +44,51 @@ export function spreadScores(albums: Album[], period: Period | null): number[] {
     if (latest) spread[Math.floor(latest.score)] += 1;
   }
   return spread;
+}
+
+/** Every artist listened to in a period, or ever if it's null. */
+export function artistStats(
+  albums: Album[],
+  period: Period | null,
+): ArtistStats[] {
+  const byArtist = new Map<string, { artist: string; logged: Listen[][] }>();
+  for (const album of albums) {
+    const within = listensWithin(album, period);
+    if (within.length === 0) continue;
+    const key = plainName(album.artist);
+    const found = byArtist.get(key);
+    if (found) found.logged.push(within);
+    else byArtist.set(key, { artist: album.artist, logged: [within] });
+  }
+  return [...byArtist.values()].map(({ artist, logged }) => ({
+    artist,
+    albums: logged.length,
+    listens: logged.flat().length,
+    average: averageScore(logged.map((listens) => listens.at(-1)!.score)),
+  }));
+}
+
+/** Highest average first, then most albums, then by name. */
+export function rankByAverage(artists: ArtistStats[]): ArtistStats[] {
+  return artists.toSorted(
+    (a, b) =>
+      b.average - a.average ||
+      b.albums - a.albums ||
+      a.artist.localeCompare(b.artist),
+  );
+}
+
+/** Most listens first, then by name. */
+export function rankByListens(artists: ArtistStats[]): ArtistStats[] {
+  return artists.toSorted(
+    (a, b) => b.listens - a.listens || a.artist.localeCompare(b.artist),
+  );
+}
+
+function averageScore(scores: number[]): number {
+  // Added up in tenths, as adding decimals can make equal averages differ
+  const tenths = scores.reduce((sum, score) => sum + Math.round(score * 10), 0);
+  return tenths / scores.length / 10;
 }
 
 /** An album's listens in a period, oldest first. */
