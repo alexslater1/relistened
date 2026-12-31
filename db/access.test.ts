@@ -50,18 +50,28 @@ beforeAll(async () => {
         (album_id, listen_id, started_at, ended_at)
       select album_id, id, '2026-03-01 20:00Z', '2026-03-01 20:45Z'
       from relistened.listens;
+    insert into relistened.listen_later (album_id)
+      select id from relistened.albums where title = 'Paper Lanterns';
     create schema other_app;
     create table other_app.diary (entry text);
   `);
 });
 
-/** Runs a query as the API would for this person, then undoes it. */
-function runAs(person: typeof visitor | typeof owner, query: string) {
+/**
+ * Runs a query as the API would for this person, then undoes it. Anything in
+ * `before` is run first, and undone too.
+ */
+function runAs(
+  person: typeof visitor | typeof owner,
+  query: string,
+  before = "",
+) {
   return db.transaction(async (tx) => {
     await tx.query("select set_config('request.jwt.claims', $1, true)", [
       JSON.stringify(person.claims),
     ]);
     await tx.exec(`set local role ${person.role}`);
+    await tx.exec(before);
     const result = await tx.query(query);
     await tx.rollback();
     return result;
@@ -73,6 +83,7 @@ const ADD = [
   "insert into relistened.listens (album_id, listened_on, score) values (1, '2026-04-01', 7)",
   "insert into relistened.spotify_albums (spotify_id) values ('unknown')",
   "insert into relistened.suggestions (album_id, started_at, ended_at) values (1, '2026-04-01 20:00Z', '2026-04-01 20:45Z')",
+  "insert into relistened.listen_later (album_id) values (2)",
 ];
 const CHANGE = [
   "update relistened.albums set title = 'Tides' where title = 'Never Played'",
@@ -83,6 +94,8 @@ const CHANGE = [
   "update relistened.suggestions set dismissed_at = now()",
   "delete from relistened.spotify_albums",
   "delete from relistened.suggestions",
+  "update relistened.listen_later set added_at = now()",
+  "delete from relistened.listen_later",
 ];
 
 describe("a visitor", () => {
@@ -96,10 +109,16 @@ describe("a visitor", () => {
     expect(listens.rows).toEqual([{ score: "8.3" }]);
   });
 
-  it.each(["spotify_albums", "suggestions"])("can read %s", async (table) => {
-    const { rows } = await runAs(visitor, `select * from relistened.${table}`);
-    expect(rows).toHaveLength(1);
-  });
+  it.each(["spotify_albums", "suggestions", "listen_later"])(
+    "can read %s",
+    async (table) => {
+      const { rows } = await runAs(
+        visitor,
+        `select * from relistened.${table}`,
+      );
+      expect(rows).toHaveLength(1);
+    },
+  );
 
   it.each([...ADD, ...CHANGE])("can't run: %s", async (query) => {
     await expect(runAs(visitor, query)).rejects.toThrow("permission denied");
@@ -171,6 +190,17 @@ describe("the owner", () => {
       expect(rows).toEqual([{ listen_id: null }]);
       await tx.rollback();
     });
+  });
+
+  it("takes an album off listen later by logging it", async () => {
+    const { rows } = await runAs(
+      owner,
+      "select album_id from relistened.listen_later where logged_at is null",
+      `insert into relistened.listen_later (album_id) values (2);
+      insert into relistened.listens (album_id, listened_on, score)
+        values (1, '2026-04-01', 7);`,
+    );
+    expect(rows).toEqual([{ album_id: 2 }]);
   });
 
   it.each(["0", "10"])("can give a score of %s", async (score) => {

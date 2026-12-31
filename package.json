@@ -12,7 +12,7 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "db:migrate": "dbmate --url postgres://postgres:postgres@127.0.0.1:54322/postgres?sslmode=disable --migrations-table relistened.schema_migrations --no-dump-schema up",
-    "db:seed": "supabase db query --file supabase/seed.sql && supabase db query --file supabase/suggestions.sql && supabase db query --file supabase/owner.sql"
+    "db:seed": "supabase db query --file supabase/seed.sql && supabase db query --file supabase/suggestions.sql && supabase db query --file supabase/listen-later.sql && supabase db query --file supabase/owner.sql"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.121.0",
