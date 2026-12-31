@@ -72,7 +72,7 @@ export async function linkListen(
 }
 
 /**
- * Saves a suggestion for each time most of an album was played, calling
+ * Saves a suggestion for each time half of an album was played, calling
  * `onSaved` when there are some. Albums that haven't been seen before are
  * looked up in MusicBrainz, which can take several seconds each. Throws if one
  * can't be, keeping what was saved before it.

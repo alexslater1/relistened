@@ -1,9 +1,15 @@
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** How much of an album has to be played for it to count as a listen. */
-const MOSTLY_PLAYED = 0.75;
+const ENOUGH_PLAYED = 0.5;
 
-/** The fewest tracks worth looking an album up for, as an EP can have four. */
+/**
+ * How much has to be played before a repeated track starts another listen. It's
+ * higher, so replaying a song halfway through doesn't split one listen in two.
+ */
+const NEARLY_FINISHED = 0.75;
+
+/** The fewest different tracks that can count, as an EP can have four. */
 const FEWEST_TRACKS = 3;
 
 /** One track played on Spotify. */
@@ -27,7 +33,7 @@ export interface PlayedAlbum {
   plays: Play[];
 }
 
-/** One time through most of an album. */
+/** One time through at least half of an album. */
 export interface PlayedListen {
   /** When its first and last tracks were played. */
   startedAt: Date;
@@ -52,7 +58,7 @@ export function groupByAlbum(plays: Play[]): PlayedAlbum[] {
 }
 
 /**
- * Each time most of an album was played within a day, oldest first. `plays`
+ * Each time half of an album was played within a day, oldest first. `plays`
  * are all from that album, oldest first. `trackCount` is how many tracks the
  * album usually has, so a deluxe edition doesn't need its extra ones played.
  */
@@ -61,14 +67,17 @@ export function findListens(plays: Play[], trackCount: number): PlayedListen[] {
   let run: Play[] = [];
 
   function finishRun() {
-    if (!mostlyPlayed(run, trackCount)) return;
+    if (!hasPlayed(run, trackCount, ENOUGH_PLAYED)) return;
     listens.push({ startedAt: run[0].playedAt, endedAt: run.at(-1)!.playedAt });
     run = [];
   }
 
   for (const play of plays) {
     const isRepeat = run.some(({ track }) => track === play.track);
-    if (isRepeat || (run.length > 0 && !withinDay(run[0], play))) finishRun();
+    const startsAgain = isRepeat && hasPlayed(run, trackCount, NEARLY_FINISHED);
+    if (startsAgain || (run.length > 0 && !withinDay(run[0], play))) {
+      finishRun();
+    }
     run.push(play);
     // A track heard the night before shouldn't make the listen start then, if
     // it was played again with the rest
@@ -78,8 +87,9 @@ export function findListens(plays: Play[], trackCount: number): PlayedListen[] {
   return listens;
 }
 
-function mostlyPlayed(plays: Play[], trackCount: number): boolean {
-  return countTracks(plays) >= trackCount * MOSTLY_PLAYED;
+function hasPlayed(plays: Play[], trackCount: number, share: number): boolean {
+  const needed = Math.max(trackCount * share, FEWEST_TRACKS);
+  return countTracks(plays) >= needed;
 }
 
 function countTracks(plays: Play[]): number {

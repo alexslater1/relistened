@@ -10,7 +10,7 @@ import { albumHash } from "../lib/route.ts";
 import "../styles/album-list.css";
 import "../styles/suggested.css";
 
-/** Albums that were mostly played, and when the last play arrived. */
+/** Albums that were at least half played, and when the last play arrived. */
 export function Suggested({ owner }: { owner: boolean | null }) {
   const { recent, failed, retry } = useRecentPlays(owner);
   const saved = useSuggestions();
@@ -83,8 +83,8 @@ export function Suggested({ owner }: { owner: boolean | null }) {
       )}
       {list()}
       <p className="plays-source">
-        An album is suggested once about three quarters of it has been played
-        within a day. Plays come from Spotify through{" "}
+        An album is suggested once half of it has been played within a day.
+        Plays come from Spotify through{" "}
         <a href="https://listenbrainz.org/user/alexslater1/">ListenBrainz</a>,
         and can take a few hours to arrive.
       </p>

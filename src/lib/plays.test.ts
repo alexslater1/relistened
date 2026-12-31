@@ -39,26 +39,34 @@ describe("findListens", () => {
     ]);
   });
 
-  it("needs three quarters of the tracks", () => {
-    expect(listens(played("2026-03-01 20:00", tracks(1, 6)))).toEqual([]);
-    expect(listens(played("2026-03-01 20:00", tracks(1, 8)))).toEqual([]);
-    expect(listens(played("2026-03-01 20:00", tracks(1, 9)))).toHaveLength(1);
+  it("needs half of the tracks", () => {
+    expect(listens(played("2026-03-01 20:00", tracks(1, 5)))).toEqual([]);
+    expect(listens(played("2026-03-01 20:00", tracks(1, 6)))).toHaveLength(1);
+  });
+
+  it("needs three tracks, even from a short EP", () => {
+    const two = played("2026-03-01 20:00", tracks(1, 2));
+    const three = played("2026-03-01 20:00", tracks(1, 3));
+    expect(findListens(two, 4)).toEqual([]);
+    expect(findListens(three, 4)).toHaveLength(1);
   });
 
   it("allows skipped tracks and any order", () => {
-    const shuffled = [12, 3, 7, 1, 10, 5, 8, 2, 11];
+    const shuffled = [12, 3, 7, 1, 10, 5];
     expect(listens(played("2026-03-01 20:00", shuffled))).toHaveLength(1);
   });
 
   it("doesn't count a repeated track twice", () => {
-    const repeats = [1, 2, 2, 2, 3, 4, 5, 6, 7, 8];
+    const repeats = [1, 2, 2, 2, 3, 4, 5];
     expect(listens(played("2026-03-01 20:00", repeats))).toEqual([]);
   });
 
   it("keeps one listen when a track is repeated part of the way through", () => {
     const early = [1, 2, 3, 2, ...tracks(4, 12)];
+    const halfway = [...tracks(1, 6), 6, ...tracks(7, 12)];
     const late = [...tracks(1, 10), 5, 11, 12];
     expect(listens(played("2026-03-01 20:00", early))).toHaveLength(1);
+    expect(listens(played("2026-03-01 20:00", halfway))).toHaveLength(1);
     expect(listens(played("2026-03-01 20:00", late))).toHaveLength(1);
   });
 
@@ -83,12 +91,12 @@ describe("findListens", () => {
     ]);
   });
 
-  it("joins two halves played within a day, but not further apart", () => {
-    const firstHalf = played("2026-03-01 20:00", tracks(1, 6));
-    const nextMorning = played("2026-03-02 09:00", tracks(7, 12));
-    const nextNight = played("2026-03-02 21:00", tracks(7, 12));
-    expect(listens(firstHalf, nextMorning)).toHaveLength(1);
-    expect(listens(firstHalf, nextNight)).toEqual([]);
+  it("joins parts played within a day, but not further apart", () => {
+    const start = played("2026-03-01 20:00", tracks(1, 4));
+    const nextMorning = played("2026-03-02 09:00", tracks(5, 8));
+    const nextNight = played("2026-03-02 21:00", tracks(5, 8));
+    expect(listens(start, nextMorning)).toHaveLength(1);
+    expect(listens(start, nextNight)).toEqual([]);
   });
 
   it("starts with the album, not a track heard the day before", () => {
