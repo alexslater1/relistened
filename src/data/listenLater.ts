@@ -5,7 +5,7 @@ import { supabase } from "./supabase.ts";
 /** An album waiting to be heard. */
 export interface SavedForLater {
   addedAt: string;
-  album: Omit<Album, "listens">;
+  album: Omit<Album, "listens" | "tracks">;
 }
 
 /** Albums saved to listen to later and not logged since, newest first. */

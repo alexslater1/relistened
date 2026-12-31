@@ -23,11 +23,13 @@ function picked(changes: Partial<PickedAlbum> = {}): PickedAlbum {
 }
 
 function saved(id: number, changes: Partial<Album> = {}): Album {
-  return { ...picked(), id, listens: [], ...changes };
+  return { ...picked(), id, tracks: null, listens: [], ...changes };
 }
 
 function playedOn(listenedOn: string) {
-  return { listens: [{ id: 1, listenedOn, score: 7, note: null }] };
+  return {
+    listens: [{ id: 1, listenedOn, score: 7, note: null, favouriteTracks: [] }],
+  };
 }
 
 describe("findSaved", () => {
@@ -96,6 +98,7 @@ describe("rankByLatestScore", () => {
       listenedOn,
       score,
       note: null,
+      favouriteTracks: [],
     }));
     return saved(id, { listens });
   }
@@ -131,8 +134,20 @@ describe("filterRanked", () => {
     saved(1, {
       artist: "Guns N’ Lanterns",
       listens: [
-        { id: 1, listenedOn: "2026-01-05", score: 9.5, note: null },
-        { id: 2, listenedOn: "2026-03-01", score: 6, note: null },
+        {
+          id: 1,
+          listenedOn: "2026-01-05",
+          score: 9.5,
+          note: null,
+          favouriteTracks: [],
+        },
+        {
+          id: 2,
+          listenedOn: "2026-03-01",
+          score: 6,
+          note: null,
+          favouriteTracks: [],
+        },
       ],
     }),
     saved(2, { artist: "Guns N' Lanterns", ...playedOn("2026-02-01") }),

@@ -9,6 +9,7 @@ function listens(...scores: [listenedOn: string, score: number][]) {
     listenedOn,
     score,
     note: null,
+    favouriteTracks: [],
   }));
 }
 

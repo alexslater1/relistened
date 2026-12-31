@@ -8,6 +8,9 @@ const KEEP_TRYING_MS = 8000;
 const KEEP_LOOKING_UP_MS = 30_000;
 const TIMEOUT_MS = 10_000;
 
+// Sorts after every real date
+const UNKNOWN_DATE = "9999";
+
 // Leaves out singles, and bootlegs, which crowd out the albums
 const ALBUMS_ONLY = "(primarytype:album OR primarytype:ep) AND status:official";
 
@@ -44,6 +47,9 @@ export interface ReleaseGroup {
 
 /** An edition of an album, such as a CD or a deluxe version. */
 export interface Release {
+  id: string;
+  /** Such as 1997-05-21 or 1997. Missing or empty if it isn't known. */
+  date?: string;
   media: { "track-count": number }[];
 }
 
@@ -83,18 +89,45 @@ export async function findAlbum(
     name,
   );
   if (!album) return null;
-  const { releases } = await request<{ releases: Release[] }>(
-    "release",
-    {
-      "release-group": album.releaseGroupId,
-      status: "official",
-      inc: "media",
-    },
+  const trackCount = usualTrackCount(
+    await loadEditions(album.releaseGroupId, signal),
+  );
+  return trackCount === null ? null : { album, trackCount };
+}
+
+/**
+ * The titles of an album's tracks, in order. Empty if MusicBrainz doesn't list
+ * them. Keeps trying while it's busy, and throws if there's still no answer.
+ */
+export async function loadTracks(
+  releaseGroupId: string,
+  signal: AbortSignal,
+): Promise<string[]> {
+  const edition = pickEdition(await loadEditions(releaseGroupId, signal));
+  if (!edition) return [];
+  // Asked for separately, as including tracks above returns fewer editions
+  const { media } = await request<{
+    media: { tracks?: { title: string }[] }[];
+  }>(
+    `release/${edition.id}`,
+    { inc: "recordings" },
     signal,
     KEEP_LOOKING_UP_MS,
   );
-  const trackCount = usualTrackCount(releases);
-  return trackCount === null ? null : { album, trackCount };
+  return media.flatMap(({ tracks = [] }) => tracks.map(({ title }) => title));
+}
+
+async function loadEditions(
+  releaseGroupId: string,
+  signal: AbortSignal,
+): Promise<Release[]> {
+  const { releases } = await request<{ releases: Release[] }>(
+    "release",
+    { "release-group": releaseGroupId, status: "official", inc: "media" },
+    signal,
+    KEEP_LOOKING_UP_MS,
+  );
+  return releases;
 }
 
 async function findGroups(
@@ -184,14 +217,29 @@ function lettersOf(title: string): string {
  */
 export function usualTrackCount(releases: Release[]): number | null {
   const editions = new Map<number, number>();
-  for (const { media } of releases) {
-    const tracks = media.reduce((sum, disc) => sum + disc["track-count"], 0);
+  for (const release of releases) {
+    const tracks = trackCount(release);
     if (tracks > 0) editions.set(tracks, (editions.get(tracks) ?? 0) + 1);
   }
   const [usual] = [...editions].toSorted(
     ([tracksA, a], [tracksB, b]) => b - a || tracksA - tracksB,
   );
   return usual?.[0] ?? null;
+}
+
+/** The earliest edition with the usual number of tracks, if there is one. */
+export function pickEdition(releases: Release[]): Release | undefined {
+  const usual = usualTrackCount(releases);
+  const [earliest] = releases
+    .filter((release) => trackCount(release) === usual)
+    .toSorted((a, b) =>
+      (a.date || UNKNOWN_DATE).localeCompare(b.date || UNKNOWN_DATE),
+    );
+  return earliest;
+}
+
+function trackCount({ media }: Release): number {
+  return media.reduce((sum, disc) => sum + disc["track-count"], 0);
 }
 
 /**

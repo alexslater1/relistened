@@ -4,7 +4,7 @@ import { Cover } from "../components/Cover.tsx";
 import { ListenActions } from "../components/ListenActions.tsx";
 import { ListenForm } from "../components/ListenForm.tsx";
 import { LoadError } from "../components/LoadError.tsx";
-import { updateListen } from "../data/albums.ts";
+import { saveTracks, updateListen } from "../data/albums.ts";
 import { useAlbums } from "../data/useAlbums.ts";
 import type { Album, NewListen } from "../lib/albums.ts";
 import { longDate } from "../lib/dates.ts";
@@ -43,7 +43,7 @@ export function AlbumPage({ id, listenId, owner }: AlbumPageProps) {
         </header>
         {album.listens.length > 0 ? (
           <Scores
-            listens={album.listens}
+            album={album}
             openedAt={listenId}
             owner={owner}
             editing={editing}
@@ -72,7 +72,8 @@ export function AlbumPage({ id, listenId, owner }: AlbumPageProps) {
   );
 }
 
-interface ScoresProps extends Pick<Album, "listens"> {
+interface ScoresProps {
+  album: Album;
   /** The listen to select first, or null for the latest. */
   openedAt: number | null;
   owner: boolean | null;
@@ -83,13 +84,14 @@ interface ScoresProps extends Pick<Album, "listens"> {
 }
 
 function Scores({
-  listens,
+  album,
   openedAt,
   owner,
   editing,
   onEditing,
   onChange,
 }: ScoresProps) {
+  const { listens } = album;
   // Kept by ID, as changing a listen's date can move it along the chart
   const [selectedId, setSelectedId] = useState(openedAt);
   const found = listens.findIndex((listen) => listen.id === selectedId);
@@ -100,9 +102,10 @@ function Scores({
     setSelectedId(listens[index].id);
   }
 
-  async function save(changed: NewListen) {
+  async function save(changed: NewListen, tracks: string[] | null) {
     const problem = await updateListen(listen.id, changed);
     if (problem) return problem;
+    if (tracks) await saveTracks(album.id, tracks);
     setSelectedId(listen.id);
     await onChange();
     onEditing(false);
@@ -115,6 +118,8 @@ function Scores({
         <h2 className="edit-heading">Edit listen</h2>
         <ListenForm
           initial={listen}
+          releaseGroupId={album.releaseGroupId}
+          tracks={album.tracks}
           onSave={save}
           onCancel={() => onEditing(false)}
         />
@@ -150,6 +155,16 @@ function Scores({
         <p className="listen-score">{listen.score.toFixed(1)}</p>
         <p>{longDate(listen.listenedOn)}</p>
         {listen.note && <p className="note">{listen.note}</p>}
+        {listen.favouriteTracks.length > 0 && (
+          <>
+            <h2>Favourite tracks</h2>
+            <ul>
+              {listen.favouriteTracks.map((title) => (
+                <li key={title}>{title}</li>
+              ))}
+            </ul>
+          </>
+        )}
       </section>
       {owner && (
         <ListenActions

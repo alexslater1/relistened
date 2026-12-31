@@ -16,7 +16,7 @@ export async function loadAlbums(): Promise<Album[]> {
     const { data } = await supabase
       .from("albums")
       .select(
-        "id, releaseGroupId:release_group_id, title, artist, type, listens(id, listenedOn:listened_on, score, note)",
+        "id, releaseGroupId:release_group_id, title, artist, type, tracks, listens(id, listenedOn:listened_on, score, note, favouriteTracks:favourite_tracks)",
       )
       .order("id")
       .order("listened_on", { referencedTable: "listens" })
@@ -29,10 +29,14 @@ export async function loadAlbums(): Promise<Album[]> {
   }
 }
 
-/** Saves a listen and returns its ID, or a message saying why it couldn't. */
+/**
+ * Saves a listen and returns its ID, or a message saying why it couldn't. Any
+ * `tracks` are saved with the album.
+ */
 export async function logListen(
   picked: PickedAlbum,
   listen: NewListen,
+  tracks: string[] | null,
 ): Promise<{ id: number } | { problem: string }> {
   try {
     const albumId = await saveAlbum(picked);
@@ -43,10 +47,12 @@ export async function logListen(
         listened_on: listen.listenedOn,
         score: listen.score,
         note: listen.note,
+        favourite_tracks: listen.favouriteTracks,
       })
       .select("id")
       .single<{ id: number }>()
       .throwOnError();
+    if (tracks) await saveTracks(albumId, tracks);
     return data;
   } catch (error) {
     console.error(error);
@@ -67,6 +73,7 @@ export async function updateListen(
       listened_on: listen.listenedOn,
       score: listen.score,
       note: listen.note,
+      favourite_tracks: listen.favouriteTracks,
     })
     .eq("id", id)
     .select("id");
@@ -85,6 +92,18 @@ export async function deleteListen(id: number): Promise<string | null> {
   if (!error) return null;
   console.error(error);
   return "Couldn't delete the listen. Check your connection and try again.";
+}
+
+/** Saves an album's track list. If that fails, the next form fetches it again. */
+export async function saveTracks(
+  albumId: number,
+  tracks: string[],
+): Promise<void> {
+  const { error } = await supabase
+    .from("albums")
+    .update({ tracks })
+    .eq("id", albumId);
+  if (error) console.error(error);
 }
 
 /** Saves an album if it's new, and returns the saved one's ID. */

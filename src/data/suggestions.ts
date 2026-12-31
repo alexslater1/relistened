@@ -17,7 +17,7 @@ const CHECK_AGAIN_MS = 7 * 24 * 60 * 60 * 1000;
 export interface Suggestion {
   id: number;
   startedAt: string;
-  album: Omit<Album, "listens">;
+  album: Omit<Album, "listens" | "tracks">;
 }
 
 /** What an album on Spotify turned out to be. */

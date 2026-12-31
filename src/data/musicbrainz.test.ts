@@ -11,7 +11,9 @@ import {
 import {
   albumQuery,
   findAlbum,
+  loadTracks,
   pickAlbum,
+  pickEdition,
   rankAlbums,
   searchAlbums,
   usualTrackCount,
@@ -152,7 +154,10 @@ describe("pickAlbum", () => {
 
 /** An edition with this many tracks on each disc. */
 function release(...discs: number[]) {
-  return { media: discs.map((tracks) => ({ "track-count": tracks })) };
+  return {
+    id: "edition-1",
+    media: discs.map((tracks) => ({ "track-count": tracks })),
+  };
 }
 
 describe("usualTrackCount", () => {
@@ -168,6 +173,28 @@ describe("usualTrackCount", () => {
   it("ignores editions without a track count", () => {
     expect(usualTrackCount([release(0), release(), release(10)])).toBe(10);
     expect(usualTrackCount([release()])).toBeNull();
+  });
+});
+
+describe("pickEdition", () => {
+  function dated(id: string, tracks: number, date?: string) {
+    return { ...release(tracks), id, date };
+  }
+
+  it("takes the earliest edition with the usual number of tracks", () => {
+    const editions = [
+      dated("undated", 12),
+      dated("blank", 12, ""),
+      dated("reissue", 12, "2009-03-24"),
+      dated("original", 12, "1997"),
+      dated("promo", 4, "1996-11-01"),
+    ];
+    expect(pickEdition(editions)?.id).toBe("original");
+  });
+
+  it("finds nothing when no edition has a track count", () => {
+    expect(pickEdition([release()])).toBeUndefined();
+    expect(pickEdition([])).toBeUndefined();
   });
 });
 
@@ -226,6 +253,28 @@ describe("searching", () => {
         `artist:"The Example Band" AND ${TYPES}`,
     );
     expect(editions.get("release-group")).toBe("group-1");
+  });
+
+  it("lists the tracks of every disc in order", async () => {
+    request.mockImplementationOnce(async () =>
+      Response.json({ releases: [release(2, 1)] }),
+    );
+    request.mockImplementationOnce(async () =>
+      Response.json({
+        media: [
+          { tracks: [{ title: "Slow Ferry" }, { title: "Low Tide" }] },
+          { tracks: [{ title: "Last One Out" }] },
+        ],
+      }),
+    );
+    const result = loadTracks("group-1", new AbortController().signal);
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(await result).toEqual(["Slow Ferry", "Low Tide", "Last One Out"]);
+    const { pathname, searchParams } = new URL(
+      String(request.mock.calls[1][0]),
+    );
+    expect(pathname).toBe("/ws/2/release/edition-1");
+    expect(searchParams.get("inc")).toBe("recordings");
   });
 
   it("tries again about a second apart while MusicBrainz is busy", async () => {

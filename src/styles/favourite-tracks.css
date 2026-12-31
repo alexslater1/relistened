@@ -1,0 +1,36 @@
+.favourite-tracks {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.favourite-tracks legend {
+  padding: 0 0 4px;
+  color: var(--ink-2);
+}
+
+.form .favourite-tracks label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.form .favourite-tracks input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--accent-text);
+}
+
+.favourite-tracks p {
+  margin: 0;
+  color: var(--ink-2);
+}

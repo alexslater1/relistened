@@ -21,8 +21,8 @@ export function Log({ album, suggestion }: LogProps) {
   const [logged, setLogged] = useState<NewListen | null>(null);
   const [stillSuggested, setStillSuggested] = useState(false);
 
-  async function save(listen: NewListen) {
-    const result = await logListen(album, listen);
+  async function save(listen: NewListen, tracks: string[] | null) {
+    const result = await logListen(album, listen, tracks);
     if ("problem" in result) return result.problem;
     // The listen is safe by now, so saving again would log it twice
     if (suggestion && !(await linkListen(suggestion.id, result.id))) {
@@ -47,15 +47,14 @@ export function Log({ album, suggestion }: LogProps) {
 
   const saved = findSaved(albums, album);
   const { title, artist } = saved ?? album;
+  const releaseGroupId = album.releaseGroupId ?? saved?.releaseGroupId ?? null;
   const last = saved?.listens.at(-1);
 
   return (
     <>
       <h1>{logged ? "Listen logged" : "Log a listen"}</h1>
       <div className="logging">
-        <Cover
-          releaseGroupId={album.releaseGroupId ?? saved?.releaseGroupId ?? null}
-        />
+        <Cover releaseGroupId={releaseGroupId} />
         <div>
           <strong>{title}</strong>
           <span>{artist}</span>
@@ -92,7 +91,10 @@ export function Log({ album, suggestion }: LogProps) {
             ),
             score: last?.score ?? null,
             note: null,
+            favouriteTracks: [],
           }}
+          releaseGroupId={releaseGroupId}
+          tracks={saved?.tracks ?? null}
           onSave={save}
         />
       )}

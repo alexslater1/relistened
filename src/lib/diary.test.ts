@@ -9,11 +9,13 @@ function album(id: number, ...listens: [id: number, listenedOn: string][]) {
     title: "Paper Lanterns",
     artist: "The Tin Harbour",
     type: null,
+    tracks: null,
     listens: listens.map(([id, listenedOn]) => ({
       id,
       listenedOn,
       score: 7,
       note: null,
+      favouriteTracks: [],
     })),
   };
 }

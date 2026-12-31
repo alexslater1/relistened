@@ -13,6 +13,8 @@ export interface NewListen {
   listenedOn: string;
   score: number;
   note: string | null;
+  /** Titles of the tracks picked, in the album's order. */
+  favouriteTracks: string[];
 }
 
 export interface Listen extends NewListen {
@@ -21,6 +23,8 @@ export interface Listen extends NewListen {
 
 export interface Album extends PickedAlbum {
   id: number;
+  /** Titles in order, or null until they've been fetched. */
+  tracks: string[] | null;
   /** Oldest first. */
   listens: Listen[];
 }
