@@ -7,6 +7,8 @@ with new_albums as (
     ('Night Buses: Live in Leeds', 'Mara Quill', 'Live'),
     ('Copper Wire', 'Static Orchard', 'EP'),
     ('Saltwater', 'Ines Calder', 'Album'),
+    -- suggested but never logged
+    ('Low Season', 'The Tin Harbour', 'Album'),
     ('Tape from the Loft', 'Dad''s Old Band', null),
     ('Songs for a Very Long Walk Home Past the Edge of a Phone Screen', 'Benedict Farrow and the Northern Lights Ensemble', 'Compilation')
   ) as album (title, artist, type)

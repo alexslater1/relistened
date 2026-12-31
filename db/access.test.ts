@@ -43,6 +43,13 @@ beforeAll(async () => {
     insert into relistened.listens (album_id, listened_on, score)
       select id, '2026-03-01', 8.3 from relistened.albums
       where title = 'Paper Lanterns';
+    insert into relistened.spotify_albums (spotify_id, album_id, track_count)
+      select 'lanterns', id, 10 from relistened.albums
+      where title = 'Paper Lanterns';
+    insert into relistened.suggestions
+        (album_id, listen_id, started_at, ended_at)
+      select album_id, id, '2026-03-01 20:00Z', '2026-03-01 20:45Z'
+      from relistened.listens;
     create schema other_app;
     create table other_app.diary (entry text);
   `);
@@ -64,12 +71,18 @@ function runAs(person: typeof visitor | typeof owner, query: string) {
 const ADD = [
   "insert into relistened.albums (title, artist) values ('Tides', 'Ann')",
   "insert into relistened.listens (album_id, listened_on, score) values (1, '2026-04-01', 7)",
+  "insert into relistened.spotify_albums (spotify_id) values ('unknown')",
+  "insert into relistened.suggestions (album_id, started_at, ended_at) values (1, '2026-04-01 20:00Z', '2026-04-01 20:45Z')",
 ];
 const CHANGE = [
   "update relistened.albums set title = 'Tides' where title = 'Never Played'",
   "update relistened.listens set score = 7",
   "delete from relistened.albums where title = 'Never Played'",
   "delete from relistened.listens",
+  "update relistened.spotify_albums set checked_at = now()",
+  "update relistened.suggestions set dismissed_at = now()",
+  "delete from relistened.spotify_albums",
+  "delete from relistened.suggestions",
 ];
 
 describe("a visitor", () => {
@@ -81,6 +94,11 @@ describe("a visitor", () => {
       "select score from relistened.listens",
     );
     expect(listens.rows).toEqual([{ score: "8.3" }]);
+  });
+
+  it.each(["spotify_albums", "suggestions"])("can read %s", async (table) => {
+    const { rows } = await runAs(visitor, `select * from relistened.${table}`);
+    expect(rows).toHaveLength(1);
   });
 
   it.each([...ADD, ...CHANGE])("can't run: %s", async (query) => {
@@ -134,6 +152,27 @@ describe("the owner", () => {
     ).rejects.toThrow("albums_release_group_id_key");
   });
 
+  it("can't add the same suggestion twice", async () => {
+    await expect(
+      runAs(
+        owner,
+        `insert into relistened.suggestions (album_id, started_at, ended_at)
+          select album_id, started_at, ended_at from relistened.suggestions`,
+      ),
+    ).rejects.toThrow("suggestions_album_id_started_at_key");
+  });
+
+  it("gets a suggestion back by deleting its listen", async () => {
+    await db.transaction(async (tx) => {
+      await tx.exec("delete from relistened.listens");
+      const { rows } = await tx.query(
+        "select listen_id from relistened.suggestions",
+      );
+      expect(rows).toEqual([{ listen_id: null }]);
+      await tx.rollback();
+    });
+  });
+
   it.each(["0", "10"])("can give a score of %s", async (score) => {
     const query = `update relistened.listens set score = ${score}`;
     expect((await runAs(owner, query)).affectedRows).toBe(1);
@@ -144,9 +183,17 @@ describe("the owner", () => {
     ["albums", "artist", "''"],
     ["listens", "score", "-0.1"],
     ["listens", "score", "10.1"],
+    ["spotify_albums", "track_count", "0"],
+    ["suggestions", "ended_at", "'2026-03-01 19:00Z'"],
   ])("can't set %s.%s to %s", async (table, column, value) => {
     await expect(
       runAs(owner, `update relistened.${table} set ${column} = ${value}`),
     ).rejects.toThrow(`${table}_${column}_check`);
+  });
+
+  it("can't save a Spotify album's track count without the album", async () => {
+    await expect(
+      runAs(owner, "update relistened.spotify_albums set album_id = null"),
+    ).rejects.toThrow("spotify_albums_found_check");
   });
 });

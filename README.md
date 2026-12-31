@@ -33,12 +33,12 @@ The site also needs a database for the login and the listens. Set up the local o
 
 ### Local database
 
-Albums and listens are kept in a Postgres database on [Supabase](https://supabase.com/). You can run a copy with made-up listens. It needs [Docker](https://docs.docker.com/get-started/get-docker/).
+Albums, listens and suggestions are kept in a Postgres database on [Supabase](https://supabase.com/). You can run a copy with made-up ones. It needs [Docker](https://docs.docker.com/get-started/get-docker/).
 
 ```
 npx supabase start    # the first time downloads a few images
 npm run db:migrate    # makes the tables
-npm run db:seed       # adds the made-up listens and an account
+npm run db:seed       # adds the made-up data and an account
 npx supabase stop     # when you're done
 ```
 
