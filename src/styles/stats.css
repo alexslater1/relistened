@@ -20,8 +20,14 @@
   line-height: 1.3;
 }
 
-.totals-note {
+.stats-note {
   margin: 8px 0 0;
   color: var(--ink-2);
   font-size: 13px;
+}
+
+.stats-heading {
+  margin: 32px 0 0;
+  font-size: 18px;
+  line-height: 1.3;
 }

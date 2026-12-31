@@ -1,0 +1,35 @@
+.score-spread {
+  display: grid;
+  grid-template-columns: repeat(11, minmax(0, 1fr));
+  margin: 12px 0 0;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.score-spread div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.score-spread dt {
+  padding-top: 4px;
+  border-top: 1px solid var(--border);
+  color: var(--ink-2);
+}
+
+.score-spread dd {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 180px;
+  margin: 0;
+}
+
+.spread-column {
+  width: calc(100% - 2px);
+  max-width: 32px;
+  margin: 0 auto;
+  border-radius: 4px 4px 0 0;
+  background: var(--accent-text);
+}

@@ -1,9 +1,10 @@
+import { ScoreSpread } from "../charts/ScoreSpread.tsx";
 import { LoadError } from "../components/LoadError.tsx";
 import { PeriodFilter } from "../components/PeriodFilter.tsx";
 import { useAlbums } from "../data/useAlbums.ts";
 import type { Album } from "../lib/albums.ts";
 import { wholeLog, type Period } from "../lib/period.ts";
-import { countTotals } from "../lib/stats.ts";
+import { countTotals, spreadScores } from "../lib/stats.ts";
 import "../styles/stats.css";
 
 /** How much was listened to in a period, or ever if it's null. */
@@ -47,8 +48,14 @@ export function Stats({ period }: { period: Period | null }) {
             <dd>{newAlbums.toLocaleString("en-GB")}</dd>
           </div>
         </dl>
-        <p className="totals-note">
+        <p className="stats-note">
           An album heard before it was logged here doesn't count as new.
+        </p>
+        <h2 className="stats-heading">Score spread</h2>
+        <ScoreSpread spread={spreadScores(albums, period)} />
+        <p className="stats-note">
+          Each album counts once, by its latest score in the period. 8 covers
+          8.0 to 8.9, and 10 is only 10.0.
         </p>
       </>
     );

@@ -1,8 +1,19 @@
 import { describe, expect, it } from "vitest";
 import type { Album } from "./albums.ts";
-import { countTotals } from "./stats.ts";
+import { countTotals, spreadScores } from "./stats.ts";
 
 const MARCH = { first: "2026-03-01", last: "2026-03-31" };
+
+function scored(...scores: [listenedOn: string, score: number][]): Album {
+  const listens = scores.map(([listenedOn, score], index) => ({
+    id: index + 1,
+    listenedOn,
+    score,
+    note: null,
+    favouriteTracks: [],
+  }));
+  return { ...album([]), listens };
+}
 
 function album(listenedOn: string[], heardBefore = false): Album {
   return {
@@ -72,5 +83,37 @@ describe("countTotals", () => {
       albums: 0,
       newAlbums: 0,
     });
+  });
+});
+
+describe("spreadScores", () => {
+  it("groups scores by whole number, with 10 on its own", () => {
+    const albums = [0, 0.9, 1, 9, 9.9, 10].map((score) =>
+      scored(["2026-03-10", score]),
+    );
+    expect(spreadScores(albums, null)).toEqual([
+      2, 1, 0, 0, 0, 0, 0, 0, 0, 2, 1,
+    ]);
+  });
+
+  it("counts an album once, by its latest score", () => {
+    const albums = [scored(["2026-03-10", 4.5], ["2026-03-10", 6.2])];
+    expect(spreadScores(albums, null)).toEqual([
+      0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0,
+    ]);
+  });
+
+  it("uses the score an album had within the period", () => {
+    const albums = [
+      scored(["2026-02-28", 2], ["2026-03-10", 7.4], ["2026-04-01", 9]),
+      scored(["2026-04-01", 5]),
+    ];
+    expect(spreadScores(albums, MARCH)).toEqual([
+      0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0,
+    ]);
+  });
+
+  it("leaves out an album with no listens", () => {
+    expect(spreadScores([album([])], null)).toEqual(Array(11).fill(0));
   });
 });
