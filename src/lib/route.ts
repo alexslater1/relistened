@@ -1,7 +1,7 @@
-import type { PickedAlbum } from "./albums.ts";
+import type { AlbumFilters, PickedAlbum } from "./albums.ts";
 
 export type Route =
-  | { screen: "albums" }
+  | { screen: "albums"; filters: AlbumFilters }
   | { screen: "album"; id: number; listenId: number | null }
   | { screen: "diary" }
   | { screen: "suggested" }
@@ -10,6 +10,8 @@ export type Route =
   | { screen: "search"; text: string }
   | { screen: "add" }
   | { screen: "log"; album: PickedAlbum };
+
+const NO_FILTERS: AlbumFilters = { artist: null, lowest: null, highest: null };
 
 /** The screen for an address's hash. Anything unknown is the album list. */
 export function parseRoute(hash: string): Route {
@@ -21,7 +23,7 @@ export function parseRoute(hash: string): Route {
   if (path === "#/log") {
     const title = params.get("title")?.trim();
     const artist = params.get("artist")?.trim();
-    if (!title || !artist) return { screen: "albums" };
+    if (!title || !artist) return { screen: "albums", filters: NO_FILTERS };
     const releaseGroupId = params.get("group");
     const type = params.get("type");
     return { screen: "log", album: { releaseGroupId, title, artist, type } };
@@ -37,7 +39,30 @@ export function parseRoute(hash: string): Route {
   if (path === "#/suggested") return { screen: "suggested" };
   if (path === "#/add") return { screen: "add" };
   if (path === "#/login") return { screen: "login" };
-  return { screen: "albums" };
+  return {
+    screen: "albums",
+    filters: {
+      artist: params.get("artist")?.trim() || null,
+      lowest: readScore(params.get("from")),
+      highest: readScore(params.get("to")),
+    },
+  };
+}
+
+function readScore(text: string | null): number | null {
+  // Number("") is 0, which is a real score
+  if (!text?.trim()) return null;
+  const score = Number(text);
+  return Number.isNaN(score) ? null : score;
+}
+
+/** The hash for Top albums, narrowed by the filters. */
+export function albumsHash({ artist, lowest, highest }: AlbumFilters): string {
+  const params = new URLSearchParams();
+  if (artist) params.set("artist", artist);
+  if (lowest !== null) params.set("from", String(lowest));
+  if (highest !== null) params.set("to", String(highest));
+  return params.size > 0 ? `#/?${params}` : "#/";
 }
 
 /** The hash for a saved album's page. */

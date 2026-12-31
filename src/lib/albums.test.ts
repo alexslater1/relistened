@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
+  filterRanked,
   findSaved,
   rankByLatestScore,
+  uniqueNames,
   type Album,
+  type AlbumFilters,
   type PickedAlbum,
 } from "./albums.ts";
 
@@ -120,5 +123,52 @@ describe("rankByLatestScore", () => {
 
   it("keeps an album scored 0 and leaves out one with no listens", () => {
     expect(rankedIds([scored(1), scored(2, ["2026-01-05", 0])])).toEqual([2]);
+  });
+});
+
+describe("filterRanked", () => {
+  const ranked = rankByLatestScore([
+    saved(1, {
+      artist: "Guns N’ Lanterns",
+      listens: [
+        { id: 1, listenedOn: "2026-01-05", score: 9.5, note: null },
+        { id: 2, listenedOn: "2026-03-01", score: 6, note: null },
+      ],
+    }),
+    saved(2, { artist: "Guns N' Lanterns", ...playedOn("2026-02-01") }),
+    saved(3, playedOn("2026-01-01")),
+  ]);
+
+  function filteredIds(filters: Partial<AlbumFilters>) {
+    const all = { artist: null, lowest: null, highest: null };
+    return filterRanked(ranked, { ...all, ...filters }).map(
+      ({ album }) => album.id,
+    );
+  }
+
+  it("keeps everything without filters", () => {
+    expect(filteredIds({})).toEqual([2, 3, 1]);
+  });
+
+  it("finds an artist however the name was typed", () => {
+    expect(filteredIds({ artist: "guns n' lanterns" })).toEqual([2, 1]);
+  });
+
+  it("goes by the latest score and includes both ends of the range", () => {
+    expect(filteredIds({ lowest: 7 })).toEqual([2, 3]);
+    expect(filteredIds({ highest: 6 })).toEqual([1]);
+    expect(filteredIds({ lowest: 6, highest: 7 })).toEqual([2, 3, 1]);
+    expect(filteredIds({ highest: 0 })).toEqual([]);
+  });
+
+  it("needs the artist and the score to fit", () => {
+    expect(filteredIds({ artist: "Guns N’ Lanterns", lowest: 7 })).toEqual([2]);
+  });
+});
+
+describe("uniqueNames", () => {
+  it("lists each name once, in order, whatever its punctuation", () => {
+    const names = ["Mara Quill", "Don’t Look", "ann", "Don't Look"];
+    expect(uniqueNames(names)).toEqual(["ann", "Don’t Look", "Mara Quill"]);
   });
 });

@@ -1,12 +1,15 @@
 import { describe, expect, it } from "vitest";
 import {
   albumHash,
+  albumsHash,
   listenHash,
   logHash,
   parseRoute,
   searchHash,
   suggestionHash,
 } from "./route.ts";
+
+const NO_FILTERS = { artist: null, lowest: null, highest: null };
 
 describe("parseRoute", () => {
   it("reads an empty search", () => {
@@ -82,6 +85,25 @@ describe("parseRoute", () => {
   });
 
   it.each([
+    { artist: "Ann + Bob & Co #1", lowest: 0, highest: 7.5 },
+    { artist: "The Tin Harbour", lowest: null, highest: null },
+    { artist: null, lowest: 8.3, highest: null },
+    { artist: null, lowest: null, highest: null },
+  ])("reads back the filters %j", (filters) => {
+    expect(parseRoute(albumsHash(filters))).toEqual({
+      screen: "albums",
+      filters,
+    });
+  });
+
+  it("ignores filters that are empty or not a number", () => {
+    expect(parseRoute("#/?artist=&from=x&to=")).toEqual({
+      screen: "albums",
+      filters: NO_FILTERS,
+    });
+  });
+
+  it.each([
     "",
     "#",
     "#/",
@@ -93,6 +115,9 @@ describe("parseRoute", () => {
     "#/album/x",
     "#/suggested/x",
   ])("reads %j as the album list", (hash) => {
-    expect(parseRoute(hash)).toEqual({ screen: "albums" });
+    expect(parseRoute(hash)).toEqual({
+      screen: "albums",
+      filters: NO_FILTERS,
+    });
   });
 });

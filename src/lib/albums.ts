@@ -25,6 +25,18 @@ export interface Album extends PickedAlbum {
   listens: Listen[];
 }
 
+/** What Top albums is narrowed to. Null leaves that part open. */
+export interface AlbumFilters {
+  artist: string | null;
+  lowest: number | null;
+  highest: number | null;
+}
+
+export interface RankedAlbum {
+  album: Album;
+  latest: Listen;
+}
+
 /**
  * The saved album that a new listen belongs to. Albums match by MusicBrainz ID,
  * or by title and artist if either was added by hand.
@@ -43,8 +55,8 @@ export function findSaved(
   const sameName = albums.filter(
     (album) =>
       (album.releaseGroupId === null || picked.releaseGroupId === null) &&
-      plain(album.title) === plain(picked.title) &&
-      plain(album.artist) === plain(picked.artist),
+      isSameName(album.title, picked.title) &&
+      isSameName(album.artist, picked.artist),
   );
   // Different albums can share a name, so take the one played last
   return sameName.toSorted((a, b) =>
@@ -56,9 +68,7 @@ export function findSaved(
  * Albums that have been logged, highest latest score first. Of two with the
  * same score, the one played last comes first.
  */
-export function rankByLatestScore(
-  albums: Album[],
-): { album: Album; latest: Listen }[] {
+export function rankByLatestScore(albums: Album[]): RankedAlbum[] {
   return albums
     .flatMap((album) => {
       // An album has no listens if saving its first one failed
@@ -70,6 +80,31 @@ export function rankByLatestScore(
         b.latest.score - a.latest.score ||
         b.latest.listenedOn.localeCompare(a.latest.listenedOn),
     );
+}
+
+/** The albums that fit every filter, by their latest scores. */
+export function filterRanked(
+  ranked: RankedAlbum[],
+  { artist, lowest, highest }: AlbumFilters,
+): RankedAlbum[] {
+  return ranked.filter(
+    ({ album, latest }) =>
+      (artist === null || isSameName(album.artist, artist)) &&
+      (lowest === null || latest.score >= lowest) &&
+      (highest === null || latest.score <= highest),
+  );
+}
+
+/** Each name once, in alphabetical order. */
+export function uniqueNames(names: string[]): string[] {
+  return names
+    .filter((name, i) => names.findIndex((n) => isSameName(n, name)) === i)
+    .toSorted((a, b) => a.localeCompare(b));
+}
+
+/** Whether two names match, ignoring capitals and styles of punctuation. */
+export function isSameName(a: string, b: string): boolean {
+  return plain(a) === plain(b);
 }
 
 function lastPlayed(album: Album): string {

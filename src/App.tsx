@@ -50,7 +50,9 @@ export default function App() {
     if (route.screen === "suggestion") {
       return <ScoreSuggestion key={route.id} id={route.id} />;
     }
-    return <TopAlbums owner={owner} />;
+    // Already logged in, so the effect above is about to leave this screen
+    if (route.screen === "login") return null;
+    return <TopAlbums filters={route.filters} owner={owner} />;
   }
 
   return (

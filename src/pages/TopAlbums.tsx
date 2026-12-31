@@ -1,12 +1,22 @@
+import { AlbumFilter } from "../components/AlbumFilter.tsx";
 import { Cover } from "../components/Cover.tsx";
 import { LoadError } from "../components/LoadError.tsx";
 import { useAlbums } from "../data/useAlbums.ts";
-import { rankByLatestScore } from "../lib/albums.ts";
+import {
+  filterRanked,
+  rankByLatestScore,
+  type AlbumFilters,
+} from "../lib/albums.ts";
 import { albumHash } from "../lib/route.ts";
 import "../styles/album-list.css";
 
-/** Every logged album, highest latest score first. */
-export function TopAlbums({ owner }: { owner: boolean | null }) {
+interface TopAlbumsProps {
+  filters: AlbumFilters;
+  owner: boolean | null;
+}
+
+/** The logged albums that fit the filters, highest latest score first. */
+export function TopAlbums({ filters, owner }: TopAlbumsProps) {
   const { albums, failed, retry } = useAlbums();
 
   function list() {
@@ -18,21 +28,25 @@ export function TopAlbums({ owner }: { owner: boolean | null }) {
     if (ranked.length === 0) {
       return <p className="lede">No albums have been logged yet.</p>;
     }
+    const shown = filterRanked(ranked, filters);
     return (
-      <ol className="album-list">
-        {ranked.map(({ album, latest }) => (
-          <li key={album.id}>
-            <a className="album-row" href={albumHash(album.id)}>
-              <Cover releaseGroupId={album.releaseGroupId} />
-              <span className="details">
-                <strong>{album.title}</strong>
-                <span>{album.artist}</span>
-              </span>
-              <span className="score">{latest.score.toFixed(1)}</span>
-            </a>
-          </li>
-        ))}
-      </ol>
+      <>
+        <AlbumFilter filters={filters} ranked={ranked} shown={shown.length} />
+        <ol className="album-list">
+          {shown.map(({ album, latest }) => (
+            <li key={album.id}>
+              <a className="album-row" href={albumHash(album.id)}>
+                <Cover releaseGroupId={album.releaseGroupId} />
+                <span className="details">
+                  <strong>{album.title}</strong>
+                  <span>{album.artist}</span>
+                </span>
+                <span className="score">{latest.score.toFixed(1)}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </>
     );
   }
 
