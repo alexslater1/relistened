@@ -86,15 +86,14 @@ export function PeriodFilter({ period, albums }: PeriodFilterProps) {
 }
 
 function CustomDates({ period }: { period: Period }) {
-  // What's been typed, which isn't used until it makes a period
-  const [first, setFirst] = useState(period.first);
-  const [last, setLast] = useState(period.last);
+  // What's been typed, kept only while it doesn't make a period
+  const [typed, setTyped] = useState<Period | null>(null);
+  const { first, last } = typed ?? period;
 
   function change(first: string, last: string) {
-    setFirst(first);
-    setLast(last);
-    const typed = readPeriod(first, last);
-    if (typed) show(typed);
+    const changed = readPeriod(first, last);
+    setTyped(changed ? null : { first, last });
+    if (changed) show(changed);
   }
 
   return (
