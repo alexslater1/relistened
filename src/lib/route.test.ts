@@ -11,6 +11,10 @@ describe("parseRoute", () => {
     expect(parseRoute(searchHash(text))).toEqual({ screen: "search", text });
   });
 
+  it("reads the login screen", () => {
+    expect(parseRoute("#/login")).toEqual({ screen: "login" });
+  });
+
   it.each(["", "#", "#/", "#/other", "#search"])(
     "reads %j as the album list",
     (hash) => {

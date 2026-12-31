@@ -1,4 +1,7 @@
-export type Route = { screen: "albums" } | { screen: "search"; text: string };
+export type Route =
+  | { screen: "albums" }
+  | { screen: "login" }
+  | { screen: "search"; text: string };
 
 /** The screen for an address's hash. Anything unknown is the album list. */
 export function parseRoute(hash: string): Route {
@@ -7,6 +10,7 @@ export function parseRoute(hash: string): Route {
     const text = new URLSearchParams(query).get("for") ?? "";
     return { screen: "search", text: text.trim() };
   }
+  if (path === "#/login") return { screen: "login" };
   return { screen: "albums" };
 }
 

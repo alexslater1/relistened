@@ -2,9 +2,13 @@
 
 A log of the albums I listen to. Each listen gets a score out of 10, so I can see how my opinion of an album changes over time.
 
-The site is at [alexslater1.github.io/relistened](https://alexslater1.github.io/relistened/). So far it can search for albums, but not log them.
+The site is at [alexslater1.github.io/relistened](https://alexslater1.github.io/relistened/). So far I can log in and search for albums, but not log them.
 
 Albums come from [MusicBrainz](https://musicbrainz.org/) and covers from the [Cover Art Archive](https://coverartarchive.org/). MusicBrainz is often busy, so a search keeps trying for about eight seconds.
+
+## Log in
+
+Only I can log in, with the link in the top bar, and there's no way to sign up. Logging out only affects the device it's done on.
 
 ## Run it yourself
 
@@ -14,6 +18,8 @@ It needs [Node.js](https://nodejs.org/) 24, the version in `.nvmrc`.
 npm install    # once
 npm run dev    # then open http://localhost:5173
 ```
+
+The site also needs a database for the login. Set up the local one below, then copy `.env.example` to `.env` and fill it in. `npx supabase status` shows the address (the API URL) and the publishable key.
 
 | Command | What it does |
 |---|---|
@@ -25,14 +31,16 @@ npm run dev    # then open http://localhost:5173
 
 ### Local database
 
-Albums and listens are kept in a Postgres database on [Supabase](https://supabase.com/). The site doesn't use it yet. You can run a copy with made-up listens. It needs [Docker](https://docs.docker.com/get-started/get-docker/).
+Albums and listens are kept in a Postgres database on [Supabase](https://supabase.com/). So far the site only uses it to log in. You can run a copy with made-up listens. It needs [Docker](https://docs.docker.com/get-started/get-docker/).
 
 ```
 npx supabase start    # the first time downloads a few images
 npm run db:migrate    # makes the tables
-npm run db:seed       # adds the made-up listens
+npm run db:seed       # adds the made-up listens and an account
 npx supabase stop     # when you're done
 ```
+
+The made-up account is `owner@example.com`, with the password `password`. It only exists in the local database.
 
 The tables are in `db/migrations/`. Anyone can read them, but only an account marked as the owner can change them. `db/access.test.ts` checks that with `npm test`, which doesn't need Docker.
 

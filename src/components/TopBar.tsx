@@ -1,12 +1,24 @@
+import { logOut } from "../data/account.ts";
 import "../styles/top-bar.css";
 import { ThemeToggle } from "./ThemeToggle.tsx";
 
-export function TopBar() {
+/** `owner` is whether the owner is logged in, or null until that's known. */
+export function TopBar({ owner }: { owner: boolean | null }) {
   return (
     <header className="top-bar">
       <a className="brand" href="#">
         Relistened
       </a>
+      {owner === false && (
+        <a className="account" href="#/login">
+          Log in
+        </a>
+      )}
+      {owner && (
+        <button className="account" type="button" onClick={logOut}>
+          Log out
+        </button>
+      )}
       <ThemeToggle />
     </header>
   );

@@ -1,9 +1,35 @@
 import { renderToString } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import App from "./App.tsx";
+import { useHash } from "./components/useHash.ts";
+import { useOwner } from "./data/useOwner.ts";
+
+// Making the real client needs an address and key
+vi.mock("./data/supabase.ts", () => ({ supabase: {} }));
+vi.mock("./data/useOwner.ts", () => ({ useOwner: vi.fn(() => false) }));
+vi.mock("./components/useHash.ts", () => ({ useHash: vi.fn(() => "") }));
 
 describe("App", () => {
   it("renders the app name", () => {
     expect(renderToString(<App />)).toContain("Relistened");
+  });
+
+  it("only offers search to the owner", () => {
+    expect(renderToString(<App />)).not.toContain('href="#/search"');
+    vi.mocked(useOwner).mockReturnValueOnce(true);
+    expect(renderToString(<App />)).toContain('href="#/search"');
+  });
+
+  it("asks anyone else to log in before searching", () => {
+    vi.mocked(useHash).mockReturnValueOnce("#/search");
+    const html = renderToString(<App />);
+    expect(html).toContain('type="password"');
+    expect(html).not.toContain('type="search"');
+  });
+
+  it("doesn't ask before it knows who's logged in", () => {
+    vi.mocked(useHash).mockReturnValueOnce("#/search");
+    vi.mocked(useOwner).mockReturnValueOnce(null);
+    expect(renderToString(<App />)).not.toContain('type="password"');
   });
 });
