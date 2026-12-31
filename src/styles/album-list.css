@@ -1,14 +1,14 @@
-.search-results {
+.album-list {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.search-results li {
+.album-list li {
   border-bottom: 1px solid var(--border);
 }
 
-.search-results a {
+.album-row {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -17,11 +17,11 @@
   text-decoration: none;
 }
 
-.search-results a:hover strong {
+a.album-row:hover strong {
   text-decoration: underline;
 }
 
-.search-results .details {
+.album-row .details {
   display: grid;
   min-width: 0;
   color: var(--ink-2);
@@ -29,14 +29,17 @@
   overflow-wrap: anywhere;
 }
 
-.search-results strong {
+.album-row strong {
   color: var(--ink);
   font-size: 15px;
   font-weight: 600;
 }
 
-.search-status {
-  margin: 16px 0;
-  color: var(--ink-2);
-  overflow-wrap: anywhere;
+.album-row .score {
+  flex: none;
+  margin-left: auto;
+  color: var(--accent-text);
+  font-size: 20px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
 }

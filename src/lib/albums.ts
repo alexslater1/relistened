@@ -52,6 +52,26 @@ export function findSaved(
   )[0];
 }
 
+/**
+ * Albums that have been logged, highest latest score first. Of two with the
+ * same score, the one played last comes first.
+ */
+export function rankByLatestScore(
+  albums: Album[],
+): { album: Album; latest: Listen }[] {
+  return albums
+    .flatMap((album) => {
+      // An album has no listens if saving its first one failed
+      const latest = album.listens.at(-1);
+      return latest ? [{ album, latest }] : [];
+    })
+    .toSorted(
+      (a, b) =>
+        b.latest.score - a.latest.score ||
+        b.latest.listenedOn.localeCompare(a.latest.listenedOn),
+    );
+}
+
 function lastPlayed(album: Album): string {
   return album.listens.at(-1)?.listenedOn ?? "";
 }

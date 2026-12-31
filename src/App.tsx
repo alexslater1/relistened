@@ -7,6 +7,7 @@ import { AddByHand } from "./pages/AddByHand.tsx";
 import { Log } from "./pages/Log.tsx";
 import { Login } from "./pages/Login.tsx";
 import { Search } from "./pages/Search.tsx";
+import { TopAlbums } from "./pages/TopAlbums.tsx";
 
 export default function App() {
   const hash = useHash();
@@ -30,19 +31,7 @@ export default function App() {
     if (route.screen === "search") return <Search text={route.text} />;
     if (route.screen === "add") return <AddByHand />;
     if (route.screen === "log") return <Log key={hash} album={route.album} />;
-    return (
-      <>
-        <div className="page-head">
-          <h1>Top albums</h1>
-          {owner && (
-            <a className="find-album" href="#/search">
-              Log an album
-            </a>
-          )}
-        </div>
-        <p className="lede">Logged albums will be listed here.</p>
-      </>
-    );
+    return <TopAlbums owner={owner} />;
   }
 
   return (

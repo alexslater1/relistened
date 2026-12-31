@@ -38,3 +38,9 @@
 .by-hand a {
   color: var(--accent-text);
 }
+
+.search-status {
+  margin: 16px 0;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}

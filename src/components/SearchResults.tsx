@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { searchAlbums, type FoundAlbum } from "../data/musicbrainz.ts";
 import { logHash } from "../lib/route.ts";
-import "../styles/search-results.css";
+import "../styles/album-list.css";
 import { Cover } from "./Cover.tsx";
 import { LoadError } from "./LoadError.tsx";
 
@@ -53,10 +53,10 @@ export function SearchResults({ text, onRetry }: SearchResultsProps) {
   }
   return (
     <>
-      <ul className="search-results">
+      <ul className="album-list">
         {albums.slice(0, MOST_SHOWN).map((album) => (
           <li key={album.releaseGroupId}>
-            <a href={logHash(album)}>
+            <a className="album-row" href={logHash(album)}>
               <Cover releaseGroupId={album.releaseGroupId} />
               <span className="details">
                 <strong>{album.title}</strong>

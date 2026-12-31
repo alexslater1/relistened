@@ -1,35 +1,17 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Cover } from "../components/Cover.tsx";
 import { ListenForm } from "../components/ListenForm.tsx";
 import { LoadError } from "../components/LoadError.tsx";
-import { loadAlbums, logListen } from "../data/albums.ts";
-import {
-  findSaved,
-  type Album,
-  type NewListen,
-  type PickedAlbum,
-} from "../lib/albums.ts";
+import { logListen } from "../data/albums.ts";
+import { useAlbums } from "../data/useAlbums.ts";
+import { findSaved, type NewListen, type PickedAlbum } from "../lib/albums.ts";
 import { longDate } from "../lib/dates.ts";
 import "../styles/log.css";
 
 /** The form for logging a listen to an album, whether or not it's new. */
 export function Log({ album }: { album: PickedAlbum }) {
-  const [albums, setAlbums] = useState<Album[] | null>(null);
-  const [failed, setFailed] = useState(false);
-  const [attempt, setAttempt] = useState(0);
+  const { albums, failed, retry } = useAlbums();
   const [logged, setLogged] = useState<NewListen | null>(null);
-
-  useEffect(() => {
-    loadAlbums().then(setAlbums, (error) => {
-      console.error(error);
-      setFailed(true);
-    });
-  }, [attempt]);
-
-  function retry() {
-    setFailed(false);
-    setAttempt(attempt + 1);
-  }
 
   async function save(listen: NewListen) {
     const problem = await logListen(album, listen);
