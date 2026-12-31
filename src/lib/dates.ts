@@ -12,6 +12,10 @@ const MONTH_AND_YEAR = new Intl.DateTimeFormat("en-GB", {
   year: "numeric",
   timeZone: "UTC",
 });
+const MONTH = new Intl.DateTimeFormat("en-GB", {
+  month: "long",
+  timeZone: "UTC",
+});
 const TIME = new Intl.DateTimeFormat("en-GB", { timeStyle: "short" });
 
 /** Today where the device is, such as 2026-03-01. */
@@ -35,6 +39,11 @@ export function shortDate(date: string): string {
 /** Writes 2026-03 as March 2026. */
 export function monthAndYear(month: string): string {
   return MONTH_AND_YEAR.format(new Date(month));
+}
+
+/** Writes 2026-03 as March. */
+export function monthName(month: string): string {
+  return MONTH.format(new Date(month));
 }
 
 /** Writes a time as today, 21:36 or 1 March 2026, 21:36, where the device is. */

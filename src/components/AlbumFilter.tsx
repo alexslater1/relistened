@@ -5,7 +5,7 @@ import {
   type RankedAlbum,
 } from "../lib/albums.ts";
 import { albumsHash } from "../lib/route.ts";
-import "../styles/album-filter.css";
+import "../styles/filter.css";
 import { replaceHash } from "./useHash.ts";
 
 interface AlbumFilterProps {
@@ -30,8 +30,12 @@ export function AlbumFilter({ filters, ranked, shown }: AlbumFilterProps) {
   }
 
   return (
-    <div className="album-filter" role="group" aria-label="Filter albums">
-      <label className="artist">
+    <div
+      className="filter album-filter"
+      role="group"
+      aria-label="Filter albums"
+    >
+      <label className="wide">
         Artist
         <select
           value={artist ? artists.find((name) => isSameName(name, artist)) : ""}

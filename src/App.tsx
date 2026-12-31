@@ -40,7 +40,7 @@ export default function App() {
       );
     }
     if (route.screen === "diary") return <Diary />;
-    if (route.screen === "stats") return <Stats />;
+    if (route.screen === "stats") return <Stats period={route.period} />;
     if (route.screen === "later") return <ListenLater owner={owner} />;
     if (route.screen === "suggested") return <Suggested owner={owner} />;
     if (route.screen !== "albums" && route.screen !== "login") {

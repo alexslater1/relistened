@@ -6,6 +6,7 @@ import {
   logHash,
   parseRoute,
   searchHash,
+  statsHash,
   suggestionHash,
 } from "./route.ts";
 
@@ -69,8 +70,22 @@ describe("parseRoute", () => {
     expect(parseRoute("#/diary")).toEqual({ screen: "diary" });
   });
 
-  it("reads the stats page", () => {
-    expect(parseRoute("#/stats")).toEqual({ screen: "stats" });
+  it.each([null, { first: "2026-03-01", last: "2026-03-31" }])(
+    "reads back the period for the stats %j",
+    (period) => {
+      expect(parseRoute(statsHash(period))).toEqual({
+        screen: "stats",
+        period,
+      });
+    },
+  );
+
+  it.each([
+    "#/stats?from=2026-03-01",
+    "#/stats?from=2026-02-30&to=2026-03-31",
+    "#/stats?from=2026-03-31&to=2026-03-01",
+  ])("reads %j as the stats for all time", (hash) => {
+    expect(parseRoute(hash)).toEqual({ screen: "stats", period: null });
   });
 
   it("reads listen later", () => {

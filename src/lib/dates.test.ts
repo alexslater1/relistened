@@ -3,6 +3,7 @@ import {
   dayAndTime,
   longDate,
   monthAndYear,
+  monthName,
   shortDate,
   today,
 } from "./dates.ts";
@@ -31,6 +32,12 @@ describe("shortDate", () => {
 describe("monthAndYear", () => {
   it("writes the month in full", () => {
     expect(monthAndYear("2026-03")).toBe("March 2026");
+  });
+});
+
+describe("monthName", () => {
+  it("leaves out the year", () => {
+    expect(monthName("2026-03")).toBe("March");
   });
 });
 

@@ -1,10 +1,11 @@
 import type { AlbumFilters, PickedAlbum } from "./albums.ts";
+import { readPeriod, type Period } from "./period.ts";
 
 export type Route =
   | { screen: "albums"; filters: AlbumFilters }
   | { screen: "album"; id: number; listenId: number | null }
   | { screen: "diary" }
-  | { screen: "stats" }
+  | { screen: "stats"; period: Period | null }
   | { screen: "later" }
   | { screen: "suggested" }
   | { screen: "suggestion"; id: number }
@@ -38,7 +39,10 @@ export function parseRoute(hash: string): Route {
   const suggestionId = path.match(/^#\/suggested\/(\d+)$/)?.[1];
   if (suggestionId) return { screen: "suggestion", id: Number(suggestionId) };
   if (path === "#/diary") return { screen: "diary" };
-  if (path === "#/stats") return { screen: "stats" };
+  if (path === "#/stats") {
+    const period = readPeriod(params.get("from"), params.get("to"));
+    return { screen: "stats", period };
+  }
   if (path === "#/later") return { screen: "later" };
   if (path === "#/suggested") return { screen: "suggested" };
   if (path === "#/add") return { screen: "add" };
@@ -67,6 +71,13 @@ export function albumsHash({ artist, lowest, highest }: AlbumFilters): string {
   if (lowest !== null) params.set("from", String(lowest));
   if (highest !== null) params.set("to", String(highest));
   return params.size > 0 ? `#/?${params}` : "#/";
+}
+
+/** The hash for the stats in a period, or of everything if it's null. */
+export function statsHash(period: Period | null): string {
+  if (!period) return "#/stats";
+  const { first, last } = period;
+  return `#/stats?${new URLSearchParams({ from: first, to: last })}`;
 }
 
 /** The hash for a saved album's page. */

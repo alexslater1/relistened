@@ -1,20 +1,35 @@
 import { LoadError } from "../components/LoadError.tsx";
+import { PeriodFilter } from "../components/PeriodFilter.tsx";
 import { useAlbums } from "../data/useAlbums.ts";
+import type { Album } from "../lib/albums.ts";
+import { wholeLog, type Period } from "../lib/period.ts";
 import { countTotals } from "../lib/stats.ts";
 import "../styles/stats.css";
 
-/** How much has been listened to. */
-export function Stats() {
+/** How much was listened to in a period, or ever if it's null. */
+export function Stats({ period }: { period: Period | null }) {
   const { albums, failed, retry } = useAlbums();
 
-  function totals() {
+  function stats() {
     if (failed) {
       return <LoadError message="Couldn't load the stats." onRetry={retry} />;
     }
     if (!albums) return <p className="lede">Loading…</p>;
-    const { listens, albums: unique, newAlbums } = countTotals(albums, null);
-    if (listens === 0) {
+    if (!wholeLog(albums)) {
       return <p className="lede">No listens have been logged yet.</p>;
+    }
+    return (
+      <>
+        <PeriodFilter period={period} albums={albums} />
+        {totals(albums)}
+      </>
+    );
+  }
+
+  function totals(albums: Album[]) {
+    const { listens, albums: unique, newAlbums } = countTotals(albums, period);
+    if (listens === 0) {
+      return <p className="lede">No listens in this period.</p>;
     }
     return (
       <>
@@ -42,7 +57,7 @@ export function Stats() {
   return (
     <>
       <h1>Stats</h1>
-      {totals()}
+      {stats()}
     </>
   );
 }

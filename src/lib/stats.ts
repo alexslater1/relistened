@@ -1,10 +1,5 @@
 import type { Album } from "./albums.ts";
-
-/** Two dates, such as 2026-03-01, and every day between them. */
-export interface Period {
-  first: string;
-  last: string;
-}
+import { isWithin, type Period } from "./period.ts";
 
 export interface Totals {
   listens: number;
@@ -28,8 +23,4 @@ export function countTotals(albums: Album[], period: Period | null): Totals {
     if (!heardBefore && within[0] === listens[0]) totals.newAlbums += 1;
   }
   return totals;
-}
-
-function isWithin(date: string, period: Period | null): boolean {
-  return period === null || (date >= period.first && date <= period.last);
 }
