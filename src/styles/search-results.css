@@ -1,0 +1,59 @@
+.search-results {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.search-results li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.search-results div {
+  display: grid;
+  min-width: 0;
+  color: var(--ink-2);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.search-results strong {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.search-status {
+  margin: 16px 0;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.search-failed {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 16px;
+  background: var(--wash);
+  border-radius: 8px;
+}
+
+.search-failed p {
+  margin: 0;
+}
+
+.search-failed button {
+  flex: none;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}

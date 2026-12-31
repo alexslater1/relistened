@@ -28,6 +28,25 @@ h1 {
   margin: 0 0 4px;
 }
 
+.page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+.find-album {
+  flex: none;
+  padding: 8px 14px;
+  border: 1px solid var(--accent-text);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--accent-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
 .lede {
   color: var(--ink-2);
   margin: 0 0 24px;

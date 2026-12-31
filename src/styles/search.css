@@ -1,0 +1,31 @@
+.search {
+  display: flex;
+  gap: 8px;
+  margin: 16px 0;
+}
+
+/* 16px text, as anything smaller would make iPhones zoom in */
+.search input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+}
+
+.search button {
+  height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--accent-text);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--accent-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}

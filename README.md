@@ -2,7 +2,9 @@
 
 A log of the albums I listen to. Each listen gets a score out of 10, so I can see how my opinion of an album changes over time.
 
-The site is at [alexslater1.github.io/relistened](https://alexslater1.github.io/relistened/). It's only the empty page so far.
+The site is at [alexslater1.github.io/relistened](https://alexslater1.github.io/relistened/). So far it can search for albums, but not log them.
+
+Albums come from [MusicBrainz](https://musicbrainz.org/) and covers from the [Cover Art Archive](https://coverartarchive.org/). MusicBrainz is often busy, so a search keeps trying for about eight seconds.
 
 ## Run it yourself
 
