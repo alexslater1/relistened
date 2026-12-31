@@ -69,6 +69,10 @@ describe("parseRoute", () => {
     expect(parseRoute("#/diary")).toEqual({ screen: "diary" });
   });
 
+  it("reads the stats page", () => {
+    expect(parseRoute("#/stats")).toEqual({ screen: "stats" });
+  });
+
   it("reads listen later", () => {
     expect(parseRoute("#/later")).toEqual({ screen: "later" });
   });

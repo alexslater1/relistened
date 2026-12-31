@@ -11,6 +11,7 @@ import { Log } from "./pages/Log.tsx";
 import { Login } from "./pages/Login.tsx";
 import { ScoreSuggestion } from "./pages/ScoreSuggestion.tsx";
 import { Search } from "./pages/Search.tsx";
+import { Stats } from "./pages/Stats.tsx";
 import { Suggested } from "./pages/Suggested.tsx";
 import { TopAlbums } from "./pages/TopAlbums.tsx";
 
@@ -39,6 +40,7 @@ export default function App() {
       );
     }
     if (route.screen === "diary") return <Diary />;
+    if (route.screen === "stats") return <Stats />;
     if (route.screen === "later") return <ListenLater owner={owner} />;
     if (route.screen === "suggested") return <Suggested owner={owner} />;
     if (route.screen !== "albums" && route.screen !== "login") {

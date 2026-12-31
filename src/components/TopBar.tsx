@@ -13,6 +13,9 @@ export function TopBar({ owner }: { owner: boolean | null }) {
         <a className="bar-link" href="#/diary">
           Diary
         </a>
+        <a className="bar-link" href="#/stats">
+          Stats
+        </a>
         <a className="bar-link" href="#/suggested">
           Suggested
         </a>

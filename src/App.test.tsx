@@ -46,6 +46,13 @@ describe("App", () => {
     expect(html).not.toContain('type="password"');
   });
 
+  it("shows the stats to anyone", () => {
+    vi.mocked(useHash).mockReturnValueOnce("#/stats");
+    const html = renderToString(<App />);
+    expect(html).toContain("<h1>Stats</h1>");
+    expect(html).not.toContain('type="password"');
+  });
+
   it("shows listen later to anyone", () => {
     vi.mocked(useHash).mockReturnValueOnce("#/later");
     const html = renderToString(<App />);
