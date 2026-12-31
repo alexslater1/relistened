@@ -27,6 +27,13 @@ describe("App", () => {
     expect(html).not.toContain('type="search"');
   });
 
+  it("shows an album's page to anyone", () => {
+    vi.mocked(useHash).mockReturnValueOnce("#/album/1");
+    const html = renderToString(<App />);
+    expect(html).toContain("← Top albums");
+    expect(html).not.toContain('type="password"');
+  });
+
   it("doesn't ask before it knows who's logged in", () => {
     vi.mocked(useHash).mockReturnValueOnce("#/search");
     vi.mocked(useOwner).mockReturnValueOnce(null);

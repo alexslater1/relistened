@@ -36,7 +36,8 @@ h1 {
   margin-bottom: 8px;
 }
 
-.find-album {
+.link-button {
+  display: inline-block;
   flex: none;
   padding: 8px 14px;
   border: 1px solid var(--accent-text);

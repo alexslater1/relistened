@@ -4,6 +4,7 @@ import { useHash } from "./components/useHash.ts";
 import { useOwner } from "./data/useOwner.ts";
 import { parseRoute } from "./lib/route.ts";
 import { AddByHand } from "./pages/AddByHand.tsx";
+import { AlbumPage } from "./pages/AlbumPage.tsx";
 import { Log } from "./pages/Log.tsx";
 import { Login } from "./pages/Login.tsx";
 import { Search } from "./pages/Search.tsx";
@@ -22,6 +23,9 @@ export default function App() {
   function screen() {
     if (route.screen === "login" && !owner) {
       return <Login reason="Only the owner of this log can change it." />;
+    }
+    if (route.screen === "album") {
+      return <AlbumPage key={route.id} id={route.id} owner={owner} />;
     }
     if (route.screen !== "albums" && route.screen !== "login") {
       if (owner === null) return <p className="lede">Loading…</p>;

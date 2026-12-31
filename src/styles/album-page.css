@@ -1,0 +1,86 @@
+.back-link {
+  display: inline-block;
+  margin-bottom: 12px;
+  color: var(--accent-text);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.back-link:hover {
+  text-decoration: underline;
+}
+
+.album-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.album-head .cover {
+  width: 96px;
+  height: 96px;
+}
+
+.album-head div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.album-head h1 {
+  font-size: 24px;
+}
+
+.album-head p {
+  margin: 0;
+  color: var(--ink-2);
+}
+
+.listen-steps {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  color: var(--ink-2);
+  font-size: 14px;
+}
+
+.listen-steps button {
+  height: 44px;
+  min-width: 88px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.listen-steps button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.listen {
+  margin: 16px 0 24px;
+  color: var(--ink-2);
+}
+
+.listen p {
+  margin: 0;
+}
+
+.listen .listen-score {
+  color: var(--accent-text);
+  font-size: 32px;
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+.listen .note {
+  margin-top: 8px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}

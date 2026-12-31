@@ -2,6 +2,7 @@ import type { PickedAlbum } from "./albums.ts";
 
 export type Route =
   | { screen: "albums" }
+  | { screen: "album"; id: number }
   | { screen: "login" }
   | { screen: "search"; text: string }
   | { screen: "add" }
@@ -22,9 +23,16 @@ export function parseRoute(hash: string): Route {
     const type = params.get("type");
     return { screen: "log", album: { releaseGroupId, title, artist, type } };
   }
+  const albumId = path.match(/^#\/album\/(\d+)$/)?.[1];
+  if (albumId) return { screen: "album", id: Number(albumId) };
   if (path === "#/add") return { screen: "add" };
   if (path === "#/login") return { screen: "login" };
   return { screen: "albums" };
+}
+
+/** The hash for a saved album's page. */
+export function albumHash(id: number): string {
+  return `#/album/${id}`;
 }
 
 /** The hash that searches for albums matching `text`. */

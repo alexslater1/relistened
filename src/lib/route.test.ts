@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { logHash, parseRoute, searchHash } from "./route.ts";
+import { albumHash, logHash, parseRoute, searchHash } from "./route.ts";
 
 describe("parseRoute", () => {
   it("reads an empty search", () => {
@@ -31,14 +31,25 @@ describe("parseRoute", () => {
     expect(parseRoute(logHash(album))).toEqual({ screen: "log", album });
   });
 
+  it("reads back which album's page to show", () => {
+    expect(parseRoute(albumHash(12))).toEqual({ screen: "album", id: 12 });
+  });
+
   it("reads the login screen", () => {
     expect(parseRoute("#/login")).toEqual({ screen: "login" });
   });
 
-  it.each(["", "#", "#/", "#/other", "#search", "#/log", "#/log?title=Tides"])(
-    "reads %j as the album list",
-    (hash) => {
-      expect(parseRoute(hash)).toEqual({ screen: "albums" });
-    },
-  );
+  it.each([
+    "",
+    "#",
+    "#/",
+    "#/other",
+    "#search",
+    "#/log",
+    "#/log?title=Tides",
+    "#/album/",
+    "#/album/x",
+  ])("reads %j as the album list", (hash) => {
+    expect(parseRoute(hash)).toEqual({ screen: "albums" });
+  });
 });

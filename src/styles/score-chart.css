@@ -1,0 +1,35 @@
+.score-chart svg {
+  display: block;
+  cursor: pointer;
+}
+
+.score-chart text {
+  fill: var(--ink-2);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.score-chart .grid-line {
+  stroke: var(--border);
+  shape-rendering: crispEdges;
+}
+
+.score-line {
+  fill: none;
+  stroke: var(--accent-text);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.dot {
+  fill: var(--accent-text);
+  stroke: var(--page);
+  stroke-width: 2;
+}
+
+/* Open, so another listen on the same day still shows inside it */
+.selected-ring {
+  fill: none;
+  stroke: var(--accent-text);
+  stroke-width: 2;
+}
