@@ -9,9 +9,14 @@ export function TopBar({ owner }: { owner: boolean | null }) {
       <a className="brand" href="#">
         Relistened
       </a>
-      <a className="bar-link" href="#/suggested">
-        Suggested
-      </a>
+      <nav className="pages">
+        <a className="bar-link" href="#/diary">
+          Diary
+        </a>
+        <a className="bar-link" href="#/suggested">
+          Suggested
+        </a>
+      </nav>
       {owner === false && (
         <a className="bar-link" href="#/login">
           Log in

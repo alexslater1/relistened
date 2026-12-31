@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { dayAndTime, longDate, today } from "./dates.ts";
+import {
+  dayAndTime,
+  longDate,
+  monthAndYear,
+  shortDate,
+  today,
+} from "./dates.ts";
 
 describe("today", () => {
   it.each([
@@ -13,6 +19,18 @@ describe("today", () => {
 describe("longDate", () => {
   it("writes the date in full", () => {
     expect(longDate("2026-03-01")).toBe("1 March 2026");
+  });
+});
+
+describe("shortDate", () => {
+  it("writes the day and month", () => {
+    expect(shortDate("2026-03-01")).toBe("1 Mar");
+  });
+});
+
+describe("monthAndYear", () => {
+  it("writes the month in full", () => {
+    expect(monthAndYear("2026-03")).toBe("March 2026");
   });
 });
 

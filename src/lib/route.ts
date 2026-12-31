@@ -2,7 +2,8 @@ import type { PickedAlbum } from "./albums.ts";
 
 export type Route =
   | { screen: "albums" }
-  | { screen: "album"; id: number }
+  | { screen: "album"; id: number; listenId: number | null }
+  | { screen: "diary" }
   | { screen: "suggested" }
   | { screen: "suggestion"; id: number }
   | { screen: "login" }
@@ -26,9 +27,13 @@ export function parseRoute(hash: string): Route {
     return { screen: "log", album: { releaseGroupId, title, artist, type } };
   }
   const albumId = path.match(/^#\/album\/(\d+)$/)?.[1];
-  if (albumId) return { screen: "album", id: Number(albumId) };
+  if (albumId) {
+    const listenId = Number(params.get("listen")) || null;
+    return { screen: "album", id: Number(albumId), listenId };
+  }
   const suggestionId = path.match(/^#\/suggested\/(\d+)$/)?.[1];
   if (suggestionId) return { screen: "suggestion", id: Number(suggestionId) };
+  if (path === "#/diary") return { screen: "diary" };
   if (path === "#/suggested") return { screen: "suggested" };
   if (path === "#/add") return { screen: "add" };
   if (path === "#/login") return { screen: "login" };
@@ -38,6 +43,11 @@ export function parseRoute(hash: string): Route {
 /** The hash for a saved album's page. */
 export function albumHash(id: number): string {
   return `#/album/${id}`;
+}
+
+/** The hash for an album's page with one listen selected. */
+export function listenHash(albumId: number, listenId: number): string {
+  return `${albumHash(albumId)}?listen=${listenId}`;
 }
 
 /** The hash for scoring a suggestion. */

@@ -15,6 +15,11 @@
   text-decoration: none;
 }
 
+.pages {
+  display: flex;
+  gap: 16px;
+}
+
 .bar-link {
   padding: 4px 0;
   border: 0;
@@ -28,4 +33,22 @@
 
 .bar-link:hover {
   color: var(--ink);
+}
+
+/* The links to pages have a row of their own on a phone */
+@media (max-width: 599px) {
+  .top-bar {
+    flex-wrap: wrap;
+    row-gap: 0;
+    padding-bottom: 0;
+  }
+
+  .pages {
+    order: 1;
+    flex-basis: 100%;
+  }
+
+  .pages .bar-link {
+    padding: 11px 0;
+  }
 }

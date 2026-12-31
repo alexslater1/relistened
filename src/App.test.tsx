@@ -34,6 +34,18 @@ describe("App", () => {
     expect(html).not.toContain('type="password"');
   });
 
+  it("goes back to the diary from a listen opened there", () => {
+    vi.mocked(useHash).mockReturnValueOnce("#/album/1?listen=2");
+    expect(renderToString(<App />)).toContain("← Diary");
+  });
+
+  it("shows the diary to anyone", () => {
+    vi.mocked(useHash).mockReturnValueOnce("#/diary");
+    const html = renderToString(<App />);
+    expect(html).toContain("<h1>Diary</h1>");
+    expect(html).not.toContain('type="password"');
+  });
+
   it("shows the suggested page to anyone", () => {
     vi.mocked(useHash).mockReturnValueOnce("#/suggested");
     const html = renderToString(<App />);

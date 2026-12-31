@@ -1,0 +1,58 @@
+.diary-month h2 {
+  margin: 24px 0 4px;
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.diary-month ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.diary-month li {
+  border-bottom: 1px solid var(--border);
+}
+
+.diary-month a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+  color: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.diary-month a:hover strong {
+  text-decoration: underline;
+}
+
+.diary-month .date {
+  flex: none;
+  width: 52px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.diary-month .details {
+  display: grid;
+  min-width: 0;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.diary-month strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.diary-month .score {
+  flex: none;
+  margin-left: auto;
+  color: var(--accent-text);
+  font-size: 16px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}

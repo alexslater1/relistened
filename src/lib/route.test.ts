@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   albumHash,
+  listenHash,
   logHash,
   parseRoute,
   searchHash,
@@ -38,7 +39,31 @@ describe("parseRoute", () => {
   });
 
   it("reads back which album's page to show", () => {
-    expect(parseRoute(albumHash(12))).toEqual({ screen: "album", id: 12 });
+    expect(parseRoute(albumHash(12))).toEqual({
+      screen: "album",
+      id: 12,
+      listenId: null,
+    });
+  });
+
+  it("reads back which listen to select on an album's page", () => {
+    expect(parseRoute(listenHash(12, 34))).toEqual({
+      screen: "album",
+      id: 12,
+      listenId: 34,
+    });
+  });
+
+  it("ignores a listen that isn't a number", () => {
+    expect(parseRoute("#/album/12?listen=x")).toEqual({
+      screen: "album",
+      id: 12,
+      listenId: null,
+    });
+  });
+
+  it("reads the diary", () => {
+    expect(parseRoute("#/diary")).toEqual({ screen: "diary" });
   });
 
   it("reads the suggested page", () => {

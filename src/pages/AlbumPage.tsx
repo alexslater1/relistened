@@ -13,11 +13,13 @@ import "../styles/album-page.css";
 
 interface AlbumPageProps {
   id: number;
+  /** The listen to show first, if the page was opened from the diary. */
+  listenId: number | null;
   owner: boolean | null;
 }
 
 /** An album's scores over time, with one listen in full below. */
-export function AlbumPage({ id, owner }: AlbumPageProps) {
+export function AlbumPage({ id, listenId, owner }: AlbumPageProps) {
   const { albums, failed, reload, retry } = useAlbums();
   const [editing, setEditing] = useState(false);
   const album = albums?.find((saved) => saved.id === id);
@@ -42,6 +44,7 @@ export function AlbumPage({ id, owner }: AlbumPageProps) {
         {album.listens.length > 0 ? (
           <Scores
             listens={album.listens}
+            openedAt={listenId}
             owner={owner}
             editing={editing}
             onEditing={setEditing}
@@ -61,8 +64,8 @@ export function AlbumPage({ id, owner }: AlbumPageProps) {
 
   return (
     <>
-      <a className="back-link" href="#">
-        ← Top albums
+      <a className="back-link" href={listenId ? "#/diary" : "#"}>
+        {listenId ? "← Diary" : "← Top albums"}
       </a>
       {content()}
     </>
@@ -70,6 +73,8 @@ export function AlbumPage({ id, owner }: AlbumPageProps) {
 }
 
 interface ScoresProps extends Pick<Album, "listens"> {
+  /** The listen to select first, or null for the latest. */
+  openedAt: number | null;
   owner: boolean | null;
   editing: boolean;
   onEditing(editing: boolean): void;
@@ -77,9 +82,16 @@ interface ScoresProps extends Pick<Album, "listens"> {
   onChange(): Promise<void>;
 }
 
-function Scores({ listens, owner, editing, onEditing, onChange }: ScoresProps) {
+function Scores({
+  listens,
+  openedAt,
+  owner,
+  editing,
+  onEditing,
+  onChange,
+}: ScoresProps) {
   // Kept by ID, as changing a listen's date can move it along the chart
-  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [selectedId, setSelectedId] = useState(openedAt);
   const found = listens.findIndex((listen) => listen.id === selectedId);
   const selected = found === -1 ? listens.length - 1 : found;
   const listen = listens[selected];

@@ -5,6 +5,7 @@ import { useOwner } from "./data/useOwner.ts";
 import { parseRoute } from "./lib/route.ts";
 import { AddByHand } from "./pages/AddByHand.tsx";
 import { AlbumPage } from "./pages/AlbumPage.tsx";
+import { Diary } from "./pages/Diary.tsx";
 import { Log } from "./pages/Log.tsx";
 import { Login } from "./pages/Login.tsx";
 import { ScoreSuggestion } from "./pages/ScoreSuggestion.tsx";
@@ -27,8 +28,16 @@ export default function App() {
       return <Login reason="Only the owner of this log can change it." />;
     }
     if (route.screen === "album") {
-      return <AlbumPage key={route.id} id={route.id} owner={owner} />;
+      return (
+        <AlbumPage
+          key={hash}
+          id={route.id}
+          listenId={route.listenId}
+          owner={owner}
+        />
+      );
     }
+    if (route.screen === "diary") return <Diary />;
     if (route.screen === "suggested") return <Suggested owner={owner} />;
     if (route.screen !== "albums" && route.screen !== "login") {
       if (owner === null) return <p className="lede">Loading…</p>;
