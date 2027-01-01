@@ -94,7 +94,7 @@ describe("countTotals", () => {
 
 describe("spreadScores", () => {
   it("groups scores by whole number, with 10 on its own", () => {
-    const albums = [0, 0.9, 1, 9, 9.9, 10].map((score) =>
+    const albums = [0, 0.5, 1, 9, 9.5, 10].map((score) =>
       scored(["2026-03-10", score]),
     );
     expect(spreadScores(albums, null)).toEqual([

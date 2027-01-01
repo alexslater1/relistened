@@ -34,14 +34,15 @@ beforeAll(async () => {
     create table relistened.schema_migrations (version varchar primary key);
   `);
   for (const file of readdirSync(MIGRATIONS).sort()) {
-    await db.exec(readFileSync(new URL(file, MIGRATIONS), "utf8"));
+    const migration = readFileSync(new URL(file, MIGRATIONS), "utf8");
+    await db.exec(migration.split("-- migrate:down")[0]);
   }
   await db.exec(`
     insert into relistened.albums (title, artist, release_group_id) values
       ('Paper Lanterns', 'The Example Band', '00000000-0000-0000-0000-000000000001'),
       ('Never Played', 'The Example Band', null);
     insert into relistened.listens (album_id, listened_on, score)
-      select id, '2026-03-01', 8.3 from relistened.albums
+      select id, '2026-03-01', 8.5 from relistened.albums
       where title = 'Paper Lanterns';
     insert into relistened.spotify_albums (spotify_id, album_id, track_count)
       select 'lanterns', id, 10 from relistened.albums
@@ -106,7 +107,7 @@ describe("a visitor", () => {
       visitor,
       "select score from relistened.listens",
     );
-    expect(listens.rows).toEqual([{ score: "8.3" }]);
+    expect(listens.rows).toEqual([{ score: "8.5" }]);
   });
 
   it.each(["spotify_albums", "suggestions", "listen_later"])(
@@ -203,16 +204,22 @@ describe("the owner", () => {
     expect(rows).toEqual([{ album_id: 2 }]);
   });
 
-  it.each(["0", "10"])("can give a score of %s", async (score) => {
+  it.each(["0", "0.5", "10"])("can give a score of %s", async (score) => {
     const query = `update relistened.listens set score = ${score}`;
     expect((await runAs(owner, query)).affectedRows).toBe(1);
+  });
+
+  it.each(["0.1", "8.3", "9.9"])("can't give a score of %s", async (score) => {
+    await expect(
+      runAs(owner, `update relistened.listens set score = ${score}`),
+    ).rejects.toThrow("listens_score_halves_check");
   });
 
   it.each([
     ["albums", "title", "' '"],
     ["albums", "artist", "''"],
-    ["listens", "score", "-0.1"],
-    ["listens", "score", "10.1"],
+    ["listens", "score", "-0.5"],
+    ["listens", "score", "10.5"],
     ["spotify_albums", "track_count", "0"],
     ["suggestions", "ended_at", "'2026-03-01 19:00Z'"],
   ])("can't set %s.%s to %s", async (table, column, value) => {

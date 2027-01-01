@@ -8,7 +8,7 @@ interface ScoreInputProps {
 
 /** A slider and a number box for the same score. */
 export function ScoreInput({ score, onChange }: ScoreInputProps) {
-  const limits = { min: 0, max: 10, step: 0.1 };
+  const limits = { min: 0, max: 10, step: 0.5 };
   return (
     <fieldset className="score-input">
       <legend>Score out of 10</legend>

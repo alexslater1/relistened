@@ -89,7 +89,7 @@ function ScoreLimit({ label, placeholder, score, onChange }: ScoreLimitProps) {
         inputMode="decimal"
         min={0}
         max={10}
-        step={0.1}
+        step={0.5}
         placeholder={placeholder}
         value={score ?? ""}
         onChange={(e) =>

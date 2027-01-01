@@ -26,18 +26,18 @@ select
   now() - listen.days_ago * interval '1 day' - (2 - listen.nth) * interval '1 hour'
 from (values
   ('Paper Lanterns', 340, 1, 6.5, 'Too long, but the last two songs are great.', array['Low Tide, Late Train', 'Last One Out']),
-  ('Paper Lanterns', 211, 1, 7.8, null, '{}'),
-  ('Paper Lanterns', 96, 1, 8.3, 'Makes sense on headphones.', array['Slow Ferry', 'Last One Out']),
-  ('Paper Lanterns', 5, 1, 9.1, null, '{}'),
-  ('Night Buses', 150, 1, 9.4, 'Every song.', array['N29', 'Top Deck', 'Someone Else''s Umbrella', 'Request Stop', 'Night Buses']),
-  ('Night Buses', 32, 1, 8.6, null, '{}'),
+  ('Paper Lanterns', 211, 1, 8.0, null, '{}'),
+  ('Paper Lanterns', 96, 1, 8.5, 'Makes sense on headphones.', array['Slow Ferry', 'Last One Out']),
+  ('Paper Lanterns', 5, 1, 9.0, null, '{}'),
+  ('Night Buses', 150, 1, 9.5,'Every song.', array['N29', 'Top Deck', 'Someone Else''s Umbrella', 'Request Stop', 'Night Buses']),
+  ('Night Buses', 32, 1, 8.5, null, '{}'),
   -- twice in one day
-  ('Night Buses', 32, 2, 8.9, 'Better the second time round.', array['Request Stop']),
+  ('Night Buses', 32, 2, 9.0,'Better the second time round.', array['Request Stop']),
   ('Night Buses: Live in Leeds', 30, 1, 7.0, null, '{}'),
-  ('Copper Wire', 74, 1, 5.2, null, '{}'),
-  ('Copper Wire', 12, 1, 3.9, 'Went off it.', '{}'),
+  ('Copper Wire', 74, 1, 5.0, null, '{}'),
+  ('Copper Wire', 12, 1, 4.0,'Went off it.', '{}'),
   ('Saltwater', 0, 1, 10.0, null, '{}'),
   ('Tape from the Loft', 60, 1, 0.0, 'Mostly hiss.', '{}'),
-  ('Songs for a Very Long Walk Home Past the Edge of a Phone Screen', 18, 1, 6.7, null, '{}')
+  ('Songs for a Very Long Walk Home Past the Edge of a Phone Screen', 18, 1, 6.5, null, '{}')
 ) as listen (title, days_ago, nth, score, note, favourites)
 join new_albums using (title);

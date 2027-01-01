@@ -63,7 +63,7 @@ export function Stats({ period }: { period: Period | null }) {
         <ScoreSpread spread={spreadScores(albums, period)} />
         <p className="stats-note">
           Each album counts once, by its latest score in the period. 8 covers
-          8.0 to 8.9, and 10 is only 10.0.
+          8.0 and 8.5, and 10 is only 10.0.
         </p>
         <h2 className="stats-heading">Top artists by average score</h2>
         <ArtistRanking artists={rankByAverage(artists)} shows="average" />
