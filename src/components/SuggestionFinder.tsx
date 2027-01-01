@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { findSuggestions } from "../data/suggestions.ts";
+import { findSuggestions, type Lookup } from "../data/suggestions.ts";
 import type { Play } from "../lib/plays.ts";
 import { LoadError } from "./LoadError.tsx";
 
@@ -18,10 +18,11 @@ export function SuggestionFinder({
   const [status, setStatus] = useState<"looking" | "done" | "failed">(
     "looking",
   );
+  const [lookup, setLookup] = useState<Lookup | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
-    findSuggestions(plays, controller.signal, onSaved).then(
+    findSuggestions(plays, controller.signal, onSaved, setLookup).then(
       () => setStatus("done"),
       (error) => {
         if (controller.signal.aborted) return;
@@ -43,7 +44,9 @@ export function SuggestionFinder({
   }
   return (
     <p className="lede" role="status">
-      Looking for albums in recent plays…
+      {lookup
+        ? `Looking up ${lookup.title} (${lookup.position} of ${lookup.total}). New albums can take 10 seconds or more each, but only the first time.`
+        : "Looking for albums in recent plays…"}
     </p>
   );
 }

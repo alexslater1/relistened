@@ -40,7 +40,10 @@ export interface PlayedListen {
   endedAt: Date;
 }
 
-/** Albums with enough different tracks played to be worth looking up. */
+/**
+ * Albums with enough different tracks played to be worth looking up. Those with
+ * the most come first, as they're the likeliest to be suggested.
+ */
 export function groupByAlbum(plays: Play[]): PlayedAlbum[] {
   const oldestFirst = plays.toSorted(
     (a, b) => a.playedAt.getTime() - b.playedAt.getTime(),
@@ -52,9 +55,9 @@ export function groupByAlbum(plays: Play[]): PlayedAlbum[] {
     if (album) album.plays.push(play);
     else albums.set(spotifyId, { spotifyId, title, artist, plays: [play] });
   }
-  return [...albums.values()].filter(
-    (album) => countTracks(album.plays) >= FEWEST_TRACKS,
-  );
+  return [...albums.values()]
+    .filter((album) => countTracks(album.plays) >= FEWEST_TRACKS)
+    .toSorted((a, b) => countTracks(b.plays) - countTracks(a.plays));
 }
 
 /**

@@ -142,4 +142,15 @@ describe("groupByAlbum", () => {
       "ep",
     ]);
   });
+
+  it("puts albums with the most different tracks played first", () => {
+    const plays = [
+      ...played("2026-03-01 20:00", [1, 2, 3, 1, 2, 3, 1], "repeated"),
+      ...played("2026-03-01 21:00", [1, 2, 3, 4, 5], "most"),
+    ];
+    expect(groupByAlbum(plays).map(({ spotifyId }) => spotifyId)).toEqual([
+      "most",
+      "repeated",
+    ]);
+  });
 });

@@ -20,6 +20,13 @@ export interface Suggestion {
   album: SavedAlbum;
 }
 
+/** The album being looked up, and how far through the new ones it is. */
+export interface Lookup {
+  title: string;
+  position: number;
+  total: number;
+}
+
 /** What an album on Spotify turned out to be. */
 interface CheckedAlbum {
   spotifyId: string;
@@ -74,13 +81,15 @@ export async function linkListen(
 /**
  * Saves a suggestion for each time half of an album was played, calling
  * `onSaved` when there are some. Albums that haven't been seen before are
- * looked up in MusicBrainz, which can take several seconds each. Throws if one
- * can't be, keeping what was saved before it.
+ * looked up in MusicBrainz, which can take several seconds each, calling
+ * `onLookUp` before each one. Throws if one can't be, keeping what was saved
+ * before it.
  */
 export async function findSuggestions(
   plays: Play[],
   signal: AbortSignal,
   onSaved: () => void,
+  onLookUp: (lookup: Lookup) => void,
 ): Promise<void> {
   const played = groupByAlbum(plays);
   const checked = await loadChecked(played.map(({ spotifyId }) => spotifyId));
@@ -92,8 +101,15 @@ export async function findSuggestions(
   );
   if (await saveListens(known)) onSaved();
 
-  for (const album of played) {
-    if (!needsChecking(checked.get(album.spotifyId))) continue;
+  const unchecked = played.filter(({ spotifyId }) =>
+    needsChecking(checked.get(spotifyId)),
+  );
+  for (const [index, album] of unchecked.entries()) {
+    onLookUp({
+      title: album.title,
+      position: index + 1,
+      total: unchecked.length,
+    });
     const result = await checkAlbum(album, signal);
     if (await saveListens(listensTo(album, result))) onSaved();
   }
