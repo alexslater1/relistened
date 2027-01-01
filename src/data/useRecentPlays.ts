@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { loadPlays, MOST_PLAYS, type RecentPlays } from "./listenbrainz.ts";
 
 /**
@@ -9,22 +9,25 @@ import { loadPlays, MOST_PLAYS, type RecentPlays } from "./listenbrainz.ts";
 export function useRecentPlays(owner: boolean | null) {
   const [recent, setRecent] = useState<RecentPlays | null>(null);
   const [failed, setFailed] = useState(false);
-
-  const load = useCallback(() => {
-    if (owner === null) return;
-    loadPlays(owner ? MOST_PLAYS : 1).then(setRecent, (error) => {
-      console.error(error);
-      setFailed(true);
-    });
-  }, [owner]);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    if (owner === null) return;
+    const controller = new AbortController();
+    loadPlays(owner ? MOST_PLAYS : 1, controller.signal).then(
+      setRecent,
+      (error) => {
+        if (controller.signal.aborted) return;
+        console.error(error);
+        setFailed(true);
+      },
+    );
+    return () => controller.abort();
+  }, [owner, attempt]);
 
   function retry() {
     setFailed(false);
-    load();
+    setAttempt(attempt + 1);
   }
 
   return { recent, failed, retry };
